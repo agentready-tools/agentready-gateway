@@ -4,7 +4,7 @@
 
 Install once. When your agent needs an external capability, Gateway helps it find a relevant task workflow, website, official API or MCP server on [AgentReady Tools](https://agentready-tools.com).
 
-Task discovery, not another agent framework. No account or API key is required for the public discovery pages.
+When a native tool is missing, get a decision-ready shortlist instead of starting from scratch. Task discovery, not another agent framework. No account or API key is required for the public discovery pages.
 
 ## Quick start
 
@@ -45,18 +45,32 @@ flowchart LR
 
 These links are examples, not claims that an agent has successfully executed the tasks. Verify access and evidence for each use.
 
+## Decision cards: from a task to a shortlist
+
+Three documentation-backed examples are bundled, so agents can start even when the live task index cannot be retrieved.
+
+| Need | Offline command | What it compares |
+|---|---|---|
+| Structured PDF tables | `recommend pdf-tables` | LlamaParse and Reducto; formats, access and limitations |
+| Remote Playwright | `recommend remote-playwright` | Browserless and Browserbase; protocol and access |
+| Delegated research | `recommend delegate-research` | Parallel and Exa; structured outputs and access |
+
+These are curated leads, not rankings, benchmarks or successful vendor invocations. Pricing and limits are explicitly unknown where not checked. Each card includes official evidence, a review date, direct AgentReady links and a next step. [Read the cards](skills/agentready-gateway/references/playbooks.json). [Dated task inventory](skills/agentready-gateway/references/tasks.json).
+
 ## Optional local CLI
 
 Requires Python 3.10+; no third-party Python dependencies. From a clone:
 
 ```sh
+python3 -m agentready_gateway recommend pdf-tables
+python3 -m agentready_gateway snapshot-route "read PDF"
 python3 -m agentready_gateway route "read PDF"
 python3 -m agentready_gateway tasks
 python3 -m agentready_gateway search-link "web scraping API"
 python3 -m agentready_gateway route --existing-tool
 ```
 
-The CLI fetches the public task index, matches locally and returns JSON. It abstains on ambiguity or missing routes. `search-link` constructs a URL locally; it does not send the search. Do not put secrets or personal data in query URLs or shell arguments. For offline use, supply `--index path/to/task.md` before the command. The English phrase matcher is deliberately conservative; an agent can choose an exact task ID for other languages.
+The route command fetches the public task index, matches locally and returns JSON with Markdown and HTML destinations. The recommend and snapshot-route commands read bundled data without network calls. Snapshot routing is labeled as not live verified. It abstains on ambiguity or missing routes. `search-link` constructs a URL locally; it does not send the search. Do not put secrets or personal data in query URLs or shell arguments. For offline use, supply `--index path/to/task.md` before the command. The English phrase matcher is deliberately conservative; an agent can choose an exact task ID for other languages.
 
 ## MCP and data
 
