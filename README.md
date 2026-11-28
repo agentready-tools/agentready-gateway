@@ -1,28 +1,54 @@
 # AgentReady Gateway
 
-**Find the right tools, APIs and execution paths for your AI agent.**
+**Find the right API, MCP server or tool for the task your agent cannot do.**
 
-Install once. When your agent needs an external capability, Gateway helps it find a relevant task workflow, website, official API or MCP server on [AgentReady Tools](https://agentready-tools.com).
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Read the Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)](skills/agentready-gateway/SKILL.md)
 
-When a native tool is missing, get a decision-ready shortlist instead of starting from scratch. Task discovery, not another agent framework. No account or API key is required for the public discovery pages.
+Your agent already has tools. But what happens when none of them can extract structured PDF tables, run a remote browser, or delegate a research task? Gateway helps it discover feasible options and compare their access requirements, output formats and limitations using [AgentReady Tools](https://agentready-tools.com).
 
-## Quick start
+**Use the tools you already have. Discover new capabilities only when needed.**
 
-Once this repository is published, install its Skill with the [skills CLI](https://skills.sh/docs):
+| Without a discovery workflow | With Gateway |
+|---|---|
+| Search from scratch and inspect scattered vendor docs | Start with task-specific candidates and official evidence |
+| Guess whether an API supports the required output | Compare documented capabilities and explicit unknowns |
+| Get stuck when the task index is unavailable | Use the bundled, dated decision cards and task inventory |
+
+The table describes the intended workflow, not a measured performance claim.
+
+## Try it in under a minute
+
+Review the [Skill](skills/agentready-gateway/SKILL.md), then install it with the [skills CLI](https://skills.sh/docs) in a supported agent:
 
 ```sh
-npx skills add agentready-tools/agentready-gateway
+npx skills add agentready-tools/agentready-gateway --skill agentready-gateway
 ```
-
-Review the Skill before installing it. Alternatively, copy `skills/agentready-gateway` into the skills directory documented by your agent. Runtime-specific installation and activation have not yet been independently tested for this release candidate.
 
 Ask your agent:
 
-> Find a way to extract text from a PDF. Compare access, cost and output before choosing a tool.
+> Find a remote browser API that works with existing Playwright code and needs no local browser binaries. Use AgentReady Gateway. Compare native Playwright protocol and CDP, authentication and limitations.
 
-> Find official sources for recent news on a topic, with dates and citations.
+Or try the included decision card directly, without an agent runtime or a network request after cloning:
 
-> Find a current reference exchange rate and explain its limitations.
+```sh
+git clone https://github.com/agentready-tools/agentready-gateway.git
+cd agentready-gateway
+python3 -m agentready_gateway recommend remote-playwright
+```
+
+**Example decision card** (abridged documentation-backed data, not a provider execution):
+
+| Candidate | Access | Fit |
+|---|---|---|
+| [Browserless](https://docs.browserless.io/overview/getting-started/connect-playwright) | API token | Hosted CDP and documented native Playwright endpoint |
+| [Browserbase](https://www.browserbase.com/templates/playwright) | API key | Hosted Chromium via CDP; verify feature compatibility |
+
+Pricing and limits are not verified. Check current documentation before obtaining credentials or executing a task. Gateway does not require a key for its bundled discovery examples and never automatically provisions a browser or executes vendor tools.
+
+This is an early release candidate. Runtime-specific installation and activation still need independent validation. If your agent supports manual skill installation, copy the whole `skills/agentready-gateway` directory according to that agent's documentation. To uninstall, use the installer or runtime's documented removal procedure.
+
+[Share your first-use experience](https://github.com/agentready-tools/agentready-gateway/issues/2) · [Browse the task index](https://agentready-tools.com/task.md) · [Read the Skill](skills/agentready-gateway/SKILL.md)
 
 ## How it works
 
