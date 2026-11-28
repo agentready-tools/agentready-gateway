@@ -1,0 +1,11 @@
+# Launch candidate checklist
+
+- Verify actual public repository name and install command.
+- Run local tests and GitHub Actions; review changes independently.
+- Test clean install, activation, update and removal in the stated runtimes before advertising compatibility.
+- Record real demos for PDF extraction, news sourcing and currency reference rates. Show the route, restrictions and actual outcome. Do not claim successful demos before execution.
+- Confirm current stars, clones and genuine installs using available aggregate provider metrics; separate monitoring traffic from actual usage.
+- Prepare Agent Finder / ARD listing, release notes, developer guide and community launch posts; publish only after review and in channels that welcome submissions.
+- Track voluntary stars, useful adoption and recurring usage. No artificial installs, star exchanges, spam or claims of guaranteed Trending placement.
+
+This candidate contains no copied private analytics, logs, keys or internal research records. It has no deployed service and no new tracking.
