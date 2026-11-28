@@ -123,9 +123,15 @@ def main(argv=None):
     p.add_argument("case_id")
     p = sub.add_parser("snapshot-route", help="route using dated bundled index, not live verification")
     p.add_argument("query")
+    p = sub.add_parser("discover", help="discover a decision card or dated task route from generic intent")
+    p.add_argument("query", nargs="?", default="")
+    p.add_argument("--existing-tool", action="store_true")
     args = parser.parse_args(argv)
     try:
-        if args.command == "recommend":
+        if args.command == "discover":
+            from .discover import discover
+            output = discover(args.query, args.existing_tool)
+        elif args.command == "recommend":
             output = recommend(args.case_id)
         elif args.command == "snapshot-route":
             tasks, snapshot_date = snapshot_tasks()

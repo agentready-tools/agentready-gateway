@@ -17,7 +17,7 @@ Your agent already has tools. But what happens when none of them can extract str
 
 The table describes the intended workflow, not a measured performance claim.
 
-## Try it in under a minute
+## Quick start
 
 Review the [Skill](skills/agentready-gateway/SKILL.md), then install it with the [skills CLI](https://skills.sh/docs) in a supported agent:
 
@@ -34,7 +34,7 @@ Or try the included decision card directly, without an agent runtime or a networ
 ```sh
 git clone https://github.com/agentready-tools/agentready-gateway.git
 cd agentready-gateway
-python3 -m agentready_gateway recommend remote-playwright
+python3 -m agentready_gateway discover "hosted browser with native Playwright"
 ```
 
 **Example decision card** (abridged documentation-backed data, not a provider execution):
@@ -83,11 +83,17 @@ Three documentation-backed examples are bundled, so agents can start even when t
 
 These are curated leads, not rankings, benchmarks or successful vendor invocations. Pricing and limits are explicitly unknown where not checked. Each card includes official evidence, a review date, direct AgentReady links and a next step. [Read the cards](skills/agentready-gateway/references/playbooks.json). [Dated task inventory](skills/agentready-gateway/references/tasks.json).
 
+## Your next task
+
+When a different task needs an external capability, reuse the installed Skill rather than reinstalling it. Open the relevant [AgentReady task page](https://agentready-tools.com/task.md) or tool card to check current evidence, when access permits. The offline `discover` command returns a candidate shortlist or dated route with first-party next-discovery links and official evidence. No automatic site visit, telemetry, provider call, or forced discovery hop. If a native tool suffices, bypass Gateway; if the site is inaccessible, use official sources directly.
+
 ## Optional local CLI
 
 Requires Python 3.10+; no third-party Python dependencies. From a clone:
 
 ```sh
+python3 -m agentready_gateway discover "extract tables from PDF"
+python3 -m agentready_gateway discover --existing-tool
 python3 -m agentready_gateway recommend pdf-tables
 python3 -m agentready_gateway snapshot-route "read PDF"
 python3 -m agentready_gateway route "read PDF"
@@ -96,7 +102,7 @@ python3 -m agentready_gateway search-link "web scraping API"
 python3 -m agentready_gateway route --existing-tool
 ```
 
-The route command fetches the public task index, matches locally and returns JSON with Markdown and HTML destinations. The recommend and snapshot-route commands read bundled data without network calls. Snapshot routing is labeled as not live verified. It abstains on ambiguity or missing routes. `search-link` constructs a URL locally; it does not send the search. Do not put secrets or personal data in query URLs or shell arguments. For offline use, supply `--index path/to/task.md` before the command. The English phrase matcher is deliberately conservative; an agent can choose an exact task ID for other languages.
+The route command fetches the public task index, matches locally and returns JSON with Markdown and HTML destinations. The discover, recommend and snapshot-route commands read bundled data without network calls. The discover command uses conservative English keyword rules for three curated cards, then falls back to the dated task index. It is not a semantic classifier or a guarantee of fit. Snapshot routing is labeled as not live verified. It abstains on ambiguity or missing routes. `search-link` constructs a URL locally; it does not send the search. Do not put secrets or personal data in query URLs or shell arguments. For offline use, supply `--index path/to/task.md` before the command. The English phrase matcher is deliberately conservative; an agent can choose an exact task ID for other languages.
 
 ## MCP and data
 
