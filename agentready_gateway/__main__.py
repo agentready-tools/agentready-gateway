@@ -5,6 +5,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
+from .recommend import recommend, snapshot_tasks
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ORIGIN = "https://agentready-tools.com"
@@ -87,7 +88,8 @@ def route(tasks, query, existing_tool=False):
         return fallback("no-match")
     def result(slug, match):
         return {"status": "route", "task_id": slug, "label": tasks[slug],
-                "url": f"{ORIGIN}/task/{slug}.md", "match": match, "discovery_only": True}
+                "url": f"{ORIGIN}/task/{slug}.md", "html_url": f"{ORIGIN}/task/{slug}",
+                "match": match, "discovery_only": True}
     explicit = query.strip().lower()
     if explicit in tasks:
         return result(explicit, "task-id")
@@ -117,9 +119,26 @@ def main(argv=None):
     sub.add_parser("tasks", help="list canonical task IDs and links")
     p = sub.add_parser("search-link", help="produce a catalog search URL locally; does not send the query")
     p.add_argument("query", help="generic non-sensitive capability search terms only")
+    p = sub.add_parser("recommend", help="offline evidence-linked decision card by ID")
+    p.add_argument("case_id")
+    p = sub.add_parser("snapshot-route", help="route using dated bundled index, not live verification")
+    p.add_argument("query")
+    p = sub.add_parser("discover", help="discover a decision card or dated task route from generic intent")
+    p.add_argument("query", nargs="?", default="")
+    p.add_argument("--existing-tool", action="store_true")
     args = parser.parse_args(argv)
     try:
-        if args.command == "search-link":
+        if args.command == "discover":
+            from .discover import discover
+            output = discover(args.query, args.existing_tool)
+        elif args.command == "recommend":
+            output = recommend(args.case_id)
+        elif args.command == "snapshot-route":
+            tasks, snapshot_date = snapshot_tasks()
+            output = route(tasks, args.query)
+            output["snapshot_date"] = snapshot_date
+            output["live_verified"] = False
+        elif args.command == "search-link":
             if not args.query.strip() or len(args.query) > 500:
                 raise ValueError("empty or oversized query")
             output = {"status": "search-link", "url": ORIGIN + "/api/search?" + urlencode({"q": args.query}), "discovery_only": True}

@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-11-28",
+  "source": "https://agentready-tools.com/task.md",
+  "status": "snapshot_not_live_verified",
+  "tasks": [
+    {
+      "id": "book-restaurant",
+      "label": "Find or book a restaurant"
+    },
+    {
+      "id": "find-local-business",
+      "label": "Find a local business"
+    },
+    {
+      "id": "check-weather",
+      "label": "Check the weather"
+    },
+    {
+      "id": "convert-currency",
+      "label": "Convert currency"
+    },
+    {
+      "id": "track-parcel",
+      "label": "Track a parcel"
+    },
+    {
+      "id": "compare-products",
+      "label": "Compare products"
+    },
+    {
+      "id": "find-job",
+      "label": "Find a job"
+    },
+    {
+      "id": "plan-trip",
+      "label": "Plan a trip"
+    },
+    {
+      "id": "find-flight",
+      "label": "Find a flight"
+    },
+    {
+      "id": "find-hotel",
+      "label": "Find accommodation"
+    },
+    {
+      "id": "find-news",
+      "label": "Find current news"
+    },
+    {
+      "id": "search-web",
+      "label": "Search the web"
+    },
+    {
+      "id": "summarize-webpage",
+      "label": "Summarize a webpage"
+    },
+    {
+      "id": "extract-pdf-text",
+      "label": "Extract text from a document"
+    },
+    {
+      "id": "extract-invoice-fields",
+      "label": "Extract fields from an invoice"
+    },
+    {
+      "id": "translate-text",
+      "label": "Translate text"
+    },
+    {
+      "id": "transcribe-audio",
+      "label": "Transcribe audio"
+    },
+    {
+      "id": "summarize-video",
+      "label": "Summarize a video"
+    },
+    {
+      "id": "find-research-paper",
+      "label": "Find a research paper"
+    },
+    {
+      "id": "find-company-info",
+      "label": "Find company information"
+    },
+    {
+      "id": "check-calendar-availability",
+      "label": "Check calendar availability"
+    },
+    {
+      "id": "schedule-meeting",
+      "label": "Schedule a meeting"
+    },
+    {
+      "id": "draft-email",
+      "label": "Draft an email"
+    },
+    {
+      "id": "manage-crm-contact",
+      "label": "Find or update a CRM contact"
+    },
+    {
+      "id": "analyze-website-traffic",
+      "label": "Analyze website traffic"
+    },
+    {
+      "id": "query-database",
+      "label": "Query structured data"
+    },
+    {
+      "id": "run-code",
+      "label": "Run a code snippet"
+    },
+    {
+      "id": "deploy-website",
+      "label": "Deploy a website"
+    },
+    {
+      "id": "check-service-status",
+      "label": "Check service status"
+    },
+    {
+      "id": "search-code",
+      "label": "Search a code repository"
+    },
+    {
+      "id": "create-image",
+      "label": "Generate an image"
+    },
+    {
+      "id": "find-map-route",
+      "label": "Find a route"
+    },
+    {
+      "id": "look-up-legal-information",
+      "label": "Find legal or government information"
+    },
+    {
+      "id": "look-up-health-information",
+      "label": "Find health information"
+    },
+    {
+      "id": "check-flight-status",
+      "label": "Check flight status"
+    },
+    {
+      "id": "track-flight-price",
+      "label": "Track a flight price"
+    },
+    {
+      "id": "check-visa-requirements",
+      "label": "Check visa requirements"
+    },
+    {
+      "id": "find-airport-transfer-or-car-rental",
+      "label": "Find an airport transfer or rental car"
+    },
+    {
+      "id": "manage-identity-access",
+      "label": "Check identity or access settings"
+    },
+    {
+      "id": "find-design-assets",
+      "label": "Find design assets or references"
+    },
+    {
+      "id": "search-social-posts",
+      "label": "Search public social posts"
+    },
+    {
+      "id": "find-crypto-data",
+      "label": "Find crypto or on-chain data"
+    },
+    {
+      "id": "browse-website",
+      "label": "Browse and act on a website"
+    },
+    {
+      "id": "call-llm",
+      "label": "Call or route an LLM"
+    },
+    {
+      "id": "store-agent-memory",
+      "label": "Store and search agent memory"
+    },
+    {
+      "id": "accept-payment",
+      "label": "Accept or make a payment"
+    },
+    {
+      "id": "read-bank-data",
+      "label": "Read bank or accounting data"
+    },
+    {
+      "id": "find-sales-leads",
+      "label": "Find sales leads"
+    },
+    {
+      "id": "check-brokerage-account",
+      "label": "Check a brokerage account or place a trade"
+    },
+    {
+      "id": "research-startups",
+      "label": "Research startups and investors"
+    },
+    {
+      "id": "look-up-property",
+      "label": "Look up property data"
+    },
+    {
+      "id": "build-mobile-app",
+      "label": "Build and ship a mobile app"
+    },
+    {
+      "id": "manage-team-workspace",
+      "label": "Manage team docs and tasks"
+    },
+    {
+      "id": "run-marketing-campaign",
+      "label": "Run or report on a marketing campaign"
+    },
+    {
+      "id": "delegate-to-agent",
+      "label": "Delegate a task to another agent"
+    },
+    {
+      "id": "look-up-employee-info",
+      "label": "Look up employee or HR data"
+    },
+    {
+      "id": "handle-support-ticket",
+      "label": "Look up or answer a support ticket"
+    },
+    {
+      "id": "look-up-a-fact",
+      "label": "Look up a fact or compute an answer"
+    },
+    {
+      "id": "find-emails",
+      "label": "Find emails"
+    },
+    {
+      "id": "retrieve-drive-document",
+      "label": "Find a Drive document"
+    },
+    {
+      "id": "edit-google-doc",
+      "label": "Read or edit a Google Doc"
+    },
+    {
+      "id": "update-google-sheet",
+      "label": "Read or update a Google Sheet"
+    },
+    {
+      "id": "build-an-app",
+      "label": "Build an app"
+    },
+    {
+      "id": "discover-mobile-apps",
+      "label": "Discover or rank mobile apps"
+    },
+    {
+      "id": "automate-a-workflow",
+      "label": "Automate a workflow"
+    }
+  ]
+}
