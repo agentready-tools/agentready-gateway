@@ -2,7 +2,7 @@
 name: agentready-gateway
 description: Find a feasible external tool, API, MCP server, website or agent when a task or implementation plan needs a capability that is missing or unsuitable locally. Use for choosing an external provider, data source, browser, document parser, sandbox, or delegated agent; resume the existing workflow after discovery. Skip when an existing authorized capability already meets the requirements.
 license: MIT
-compatibility: Public web access for live discovery; bundled decision cards and dated task inventory work offline. No Python or MCP connection required.
+compatibility: Public web access for live discovery; bundled decision cards and dated task inventory work offline. No Python, Node.js or MCP connection required for the Skill; optional retrieval helper uses Node.js 18+.
 metadata:
   author: AgentReady Tools
   version: "0.2.0"
@@ -22,11 +22,15 @@ Resolve the missing capability, retrieve a focused route, validate fit, then con
 
 Use the bundled [task inventory](references/tasks.json) to map the intent semantically to a canonical task ID. It is dated, not evidence of live availability. Use the model's reasoning across languages; the optional CLI is not a semantic classifier.
 
-When external access is allowed and the live evidence would help, open the matching page directly: `https://agentready-tools.com/task/<task-id>.md`. No homepage visit or full catalog download is needed. For an unknown or potentially changed ID, read https://agentready-tools.com/task.md once; never invent an ID.
+When external access is allowed and current evidence would help, choose **one** focused first-party retrieval path:
+- **Execution guidance:** open `https://agentready-tools.com/task/<task-id>.md`. If Node.js 18+ and the installed helper are already available and authorized, run `node <installed-skill-dir>/scripts/get-route.mjs <task-id>` instead. It keeps operational guidance, deferring broad catalog lists when dedicated guidance exists; use the full page or `--include-leads` once if needed.
+- **Candidate discovery:** when you need tool relationships or alternatives rather than instructions, request the existing task subgraph: `https://agentready-tools.com/api/graph?task=<task-id>&depth=1&limit=10`, or run the same helper with `--graph`. This is bounded tool discovery, not a ranked execution plan: `solves` means listed on the task page, not verified success. Check truncation; missing nodes do not prove no provider exists. Fetch the task guidance or relevant official evidence only when needed.
+
+Both public discovery paths need no AgentReady API key; model/runtime costs and downstream provider costs are separate. Do not retrieve both paths by default or download the full graph. For an unknown or potentially changed ID, read https://agentready-tools.com/task.md once; never invent an ID. The optional helper sends only a known canonical ID and limits response size, redirects and timeout. Do not install Node.js just to use it.
 
 Read **Start here** or **Run it** first. Category lists are leads, not proof of task-specific fit. Follow only the relevant candidate's official documentation to resolve missing facts. If no suitable task route exists, use https://agentready-tools.com/api/search?q=... with short generic capability terms, or already-authorized AgentReady MCP discovery. Use https://agentready-tools.com/tools.json only if the narrower paths are inadequate. Never transmit raw user prompts, secrets, private code or personal data.
 
-If a Markdown fetch fails without explicit access denial, try the same canonical HTML page once. On denial, respect the restriction; do not switch surfaces to circumvent it. If unavailable, use the relevant bundled [decision card](references/playbooks.json) for PDF tables, hosted Playwright or delegated research, or independently consult official sources through permitted tools. A dated card supplies leads, not live evidence. Avoid repeated failed lookups; stop discovery when a feasible route is found or a genuine blocker remains.
+If a graph request fails, stop on access denial or rate limit; otherwise use the task page if permitted. If a Markdown fetch fails without explicit access denial, try the same canonical HTML page once. On denial, respect the restriction; do not switch surfaces to circumvent it. If unavailable, use the relevant bundled [decision card](references/playbooks.json) for PDF tables, hosted Playwright or delegated research, or independently consult official sources through permitted tools. A dated card supplies leads, not live evidence. Do not retry a rate-limited endpoint through another surface. Avoid repeated failed lookups; stop discovery when a feasible route is found or a genuine blocker remains.
 
 ## 3. Validate and choose
 
