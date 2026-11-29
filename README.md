@@ -39,6 +39,27 @@ The layout follows the patterns shared by the most installed public skills ([ant
 - Deterministic helpers in `scripts/` that shrink what the agent reads: `get-route.mjs` trims task pages and `search.mjs` returns about 250 bytes per tool instead of about 5 KB.
 - A trigger eval set in `evals/trigger-evals.json` and a $0 path benchmark in `benchmark/` ([spec](docs/benchmark.md)).
 
+## Measured efficiency
+
+Most of the saving comes from task pages that have a ready path, meaning a "Start here" or "Run it" section the agent can read on its own. Pages without one barely shrink yet.
+
+| Task page | Full page (bytes) | Focused read (bytes) | Saved |
+|---|---|---|---|
+| track-parcel | 6,057 | 1,487 | 75% |
+| check-weather | 3,709 | 1,211 | 67% |
+| find-flight | 6,365 | 2,536 | 60% |
+| look-up-health-information | 8,154 | 935 | 89% |
+| plan-trip | 6,488 | 2,144 | 67% |
+| find-news (no ready path) | 5,664 | 5,407 | 5% |
+| call-llm (no ready path) | 5,072 | 4,815 | 5% |
+| find-job (no ready path) | 3,052 | 2,795 | 8% |
+| **Sample of 20 pages, focused read** | 96,774 | 66,743 | 31% |
+| **Sample of 20 pages, task subgraph** | 96,774 | 56,023 | 42% |
+
+Across 28 tasks based on real AgentReady demand, following the Skill's path took 45 requests and about 97k estimated tokens. An agent that starts from `/llms.txt` took 104 requests and about 208k. Details are in [docs/benchmark.md](docs/benchmark.md).
+
+Method: we measured page bytes on live agentready-tools.com on 2026-11-29 and estimated tokens as bytes divided by 4. This was not a live agent run. We are adding ready paths to more task pages so the typical page improves.
+
 ## Quick comparison
 
 | Without a discovery workflow | With Navigator |
