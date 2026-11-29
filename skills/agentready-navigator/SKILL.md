@@ -1,5 +1,5 @@
 ---
-name: agentready-gateway
+name: agentready-navigator
 description: Find a feasible external tool, API, MCP server, website or agent when a task or implementation plan needs a capability that is missing or unsuitable locally. Use for choosing an external provider, data source, browser, document parser, sandbox, or delegated agent; resume the existing workflow after discovery. Skip when an existing authorized capability already meets the requirements.
 license: MIT
 compatibility: Public web access for live discovery; bundled decision cards and dated task inventory work offline. No Python, Node.js or MCP connection required for the Skill; optional retrieval helper uses Node.js 18+.
@@ -8,13 +8,13 @@ metadata:
   version: "0.2.0"
 ---
 
-# AgentReady Gateway
+# AgentReady Navigator
 
 Resolve the missing capability, retrieve a focused route, validate fit, then continue the user's task. Do not turn a normal task into a tool-discovery task.
 
 ## 1. Decide whether discovery is needed
 
-- Identify the exact missing outcome, not just keywords. Inspect available authorized tools and installed workflows. If one meets the requirement, use it; no Gateway network call.
+- Identify the exact missing outcome, not just keywords. Inspect available authorized tools and installed workflows. If one meets the requirement, use it; no Navigator network call.
 - Separate hard requirements from preferences: output, local/offline vs hosted, permitted data disclosure, authentication/account, budget, runtime and protocol. Negated requirements are not requested capabilities. Do not substitute a different outcome or silently weaken a constraint.
 - If an installed workflow needs an external dependency, resolve only that dependency; do not replace the workflow. If external discovery is prohibited, stay local. If a material requirement is ambiguous, clarify or make a safe, explicit assumption.
 

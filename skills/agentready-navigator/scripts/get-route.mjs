@@ -1,4 +1,4 @@
-// Optional compact live task retrieval for the installed Gateway Skill.
+// Optional compact live task retrieval for the installed Navigator Skill.
 // No dependencies, no vendor calls, no raw user query, no redirects.
 // Node 18+; the Skill itself works without this helper.
 import { readFile } from "node:fs/promises";

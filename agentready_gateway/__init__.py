@@ -1,2 +1,2 @@
-"""AgentReady Gateway: task discovery, not execution."""
+"""AgentReady Navigator optional CLI (module name kept as agentready_gateway)."""
 __version__ = "0.2.0"
