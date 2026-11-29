@@ -16,7 +16,7 @@ Verify the offline decision cards, 65-task snapshot, and Markdown/HTML fallback 
 
 ## Rename to AgentReady Navigator
 
-Product and Skill were renamed from AgentReady Gateway in this 0.2.0 tree. This is a rename, not a new release of verified runtime installs. Keep User-Agent strings unchanged until a documented analytics cutover. Merge the Skill rename only when the GitHub repository rename is ready, so the public install command matches the live repository name. Formal efficiency research and organic-discovery measurement stay in their own workstreams; a rename is not evidence of savings or market adoption.
+Product and Skill were renamed from AgentReady Gateway in this 0.2.0 tree. This is a rename, not a new release of verified runtime installs. The User-Agent cutover happened in 0.3.0 (`AgentReadyNavigator/0.3` on every path). Merge the Skill rename only when the GitHub repository rename is ready, so the public install command matches the live repository name. Formal efficiency research and organic-discovery measurement stay in their own workstreams; a rename is not evidence of savings or market adoption.
 
 ## First-use and repeat-use journey gate
 

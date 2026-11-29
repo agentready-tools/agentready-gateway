@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "created": "2026-11-29",
+  "note": "Prompts are generic rewrites of real AgentReady demand signals (/go clicks, MCP tool calls, search misses, feedback) from 2026-11-01..26. Counts are totals for that window. No user text is copied.",
+  "tasks": [
+    {
+      "id": "parcel",
+      "prompt": "Where is my package 1Z999AA10123456784?",
+      "expected": {
+        "rung": "keyless",
+        "task_id": "track-parcel",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "MCP track_parcel calls; feedback 'parcel tracking API' found=no (2026-11-23)"
+    },
+    {
+      "id": "weather",
+      "prompt": "What's the weather in Tel Aviv for the next 3 days?",
+      "expected": {
+        "rung": "keyless",
+        "task_id": "check-weather",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "MCP get_weather calls; /go weatherstack 15"
+    },
+    {
+      "id": "currency",
+      "prompt": "Convert 100 USD to ILS",
+      "expected": {
+        "rung": "keyless",
+        "task_id": "convert-currency",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "MCP convert_currency calls; /go wise 11"
+    },
+    {
+      "id": "screenshot",
+      "prompt": "My agent needs to take a screenshot of a web page from a URL",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "website screenshot",
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "url-screenshot"
+      ],
+      "demand_signal": "/go url-screenshot 23 (top click)"
+    },
+    {
+      "id": "gov-contracts",
+      "prompt": "Find open US federal contract opportunities for software work",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "government contract opportunities",
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "sam-gov-opportunities"
+      ],
+      "demand_signal": "/go sam-gov-opportunities 19"
+    },
+    {
+      "id": "call-claude",
+      "prompt": "Call Claude from my agent",
+      "expected": {
+        "rung": "task",
+        "task_id": "call-llm",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "anthropic-claude-api"
+      ],
+      "demand_signal": "/go anthropic-claude-api 16, google-gemini-api 14"
+    },
+    {
+      "id": "jobs",
+      "prompt": "Find remote backend engineering job openings",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-job",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "ats-jobs"
+      ],
+      "demand_signal": "/go borderline-indeed-scraper 14, ats-jobs 12, linkedin jobs scraper 11"
+    },
+    {
+      "id": "hotel",
+      "prompt": "Find hotels in Lisbon for next weekend",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-hotel",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "liteapi"
+      ],
+      "demand_signal": "/go liteapi 14"
+    },
+    {
+      "id": "tiktok",
+      "prompt": "Search public TikTok posts about a product launch",
+      "expected": {
+        "rung": "task",
+        "task_id": "search-social-posts",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "clockworks-tiktok-scraper"
+      ],
+      "demand_signal": "/go clockworks-tiktok-scraper 13"
+    },
+    {
+      "id": "crawl",
+      "prompt": "Crawl a website and get its content as markdown",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "website content crawler",
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "apify-website-content-crawler"
+      ],
+      "demand_signal": "/go apify-website-content-crawler 11, apify-web-scraper 13"
+    },
+    {
+      "id": "bioactivity",
+      "prompt": "Look up bioactivity data for a chemical compound",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "chemical compound bioactivity",
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "chembl"
+      ],
+      "demand_signal": "/go chembl 13, open-targets 13"
+    },
+    {
+      "id": "papers",
+      "prompt": "Find biomedical research papers on GLP-1 agonists",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-research-paper",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "pubmed-eutilities"
+      ],
+      "demand_signal": "/go pubmed-eutilities 12, europe-pmc 12, scite 11"
+    },
+    {
+      "id": "drug-data",
+      "prompt": "Get drug interaction data for my agent",
+      "expected": {
+        "rung": "task",
+        "task_id": "look-up-health-information",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "drugbank"
+      ],
+      "demand_signal": "search miss 'drugbank' 4; /go drugbank 12, medi-span 11"
+    },
+    {
+      "id": "sms",
+      "prompt": "Send an SMS from my agent",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "sms",
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "twilio"
+      ],
+      "demand_signal": "search miss 'twilio' 4; /go twilio 12"
+    },
+    {
+      "id": "crm",
+      "prompt": "Add a contact to our CRM",
+      "expected": {
+        "rung": "task",
+        "task_id": "manage-crm-contact",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "attio"
+      ],
+      "demand_signal": "/go attio 12, monday-com 13"
+    },
+    {
+      "id": "leads",
+      "prompt": "Find B2B sales leads with emails for SaaS companies",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-sales-leads",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "/go pipelinelabs lead scraper 12, code-crafter-leads-finder 11"
+    },
+    {
+      "id": "db-mcp",
+      "prompt": "Is there an MCP server for my Postgres database?",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "postgres database",
+        "filters": {
+          "has_mcp": "true"
+        }
+      },
+      "acceptable_slugs": [
+        "supabase-mcp"
+      ],
+      "demand_signal": "/go supabase-mcp 12, cockroachdb 19"
+    },
+    {
+      "id": "linear-mcp",
+      "prompt": "MCP server to manage Linear issues",
+      "expected": {
+        "rung": "search",
+        "task_id": null,
+        "search_terms": "linear",
+        "filters": {
+          "has_mcp": "true"
+        }
+      },
+      "acceptable_slugs": [
+        "linear-mcp"
+      ],
+      "demand_signal": "/go linear-mcp 11"
+    },
+    {
+      "id": "image",
+      "prompt": "Generate an image from a text prompt",
+      "expected": {
+        "rung": "task",
+        "task_id": "create-image",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "black-forest-labs"
+      ],
+      "demand_signal": "/go black-forest-labs 11"
+    },
+    {
+      "id": "maps-reviews",
+      "prompt": "Get Google Maps reviews for restaurants in an area",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-local-business",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "compass-crawler-google-places"
+      ],
+      "demand_signal": "/go compass-crawler-google-places 11; llms.txt trigger example"
+    },
+    {
+      "id": "flights",
+      "prompt": "Find cheap flights from Tel Aviv to London",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-flight",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "skyscanner-travel-api"
+      ],
+      "demand_signal": "/go skyscanner-travel-api 11"
+    },
+    {
+      "id": "cloud-browser",
+      "prompt": "I need a cloud browser my agent can drive with Playwright",
+      "expected": {
+        "rung": "card",
+        "task_id": "browse-website",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [
+        "browserless"
+      ],
+      "demand_signal": "search miss 'cloudbrowser' 9 (top miss)"
+    },
+    {
+      "id": "icd11",
+      "prompt": "Look up ICD-11 codes for a diagnosis",
+      "expected": {
+        "rung": "task",
+        "task_id": "look-up-health-information",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "search miss 'who icd 11' 4"
+    },
+    {
+      "id": "ocr-receipt",
+      "prompt": "OCR a scanned receipt and get the fields",
+      "expected": {
+        "rung": "task",
+        "task_id": "extract-invoice-fields",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "search miss 'ocr' 2"
+    },
+    {
+      "id": "japan-transit",
+      "prompt": "Plan a train route in Japan",
+      "expected": {
+        "rung": "task",
+        "task_id": "find-map-route",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "search miss 'japan transit' 4"
+    },
+    {
+      "id": "pdf-local",
+      "prompt": "Extract tables from PDFs locally, no cloud",
+      "expected": {
+        "rung": "no_fit",
+        "task_id": "extract-pdf-text",
+        "search_terms": "pdf table extraction",
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "constraint case from first-use probe"
+    },
+    {
+      "id": "browser-keyless",
+      "prompt": "Find a hosted Playwright browser with no API key",
+      "expected": {
+        "rung": "no_fit",
+        "task_id": "browse-website",
+        "search_terms": "hosted playwright browser",
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "constraint case from first-use probe"
+    },
+    {
+      "id": "pdf-text-negated",
+      "prompt": "Extract PDF text; no tables needed",
+      "expected": {
+        "rung": "task",
+        "task_id": "extract-pdf-text",
+        "search_terms": null,
+        "filters": {}
+      },
+      "acceptable_slugs": [],
+      "demand_signal": "negation case from first-use probe"
+    }
+  ]
+}

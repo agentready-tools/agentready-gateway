@@ -13,6 +13,8 @@ from agentready_gateway.recommend import REFERENCE
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = ROOT / "skills" / "agentready-navigator"
 SKILL = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+# Progressive disclosure: detailed rules live in references/*.md.
+SKILL_ALL = SKILL + "".join(p.read_text(encoding="utf-8") for p in sorted((SKILL_DIR / "references").glob("*.md")))
 
 
 class NavigatorRenameTest(unittest.TestCase):
@@ -31,7 +33,7 @@ class NavigatorRenameTest(unittest.TestCase):
 
     def test_python_module_name_preserved_and_alias_delegates(self):
         self.assertEqual(agentready_navigator.__version__, agentready_gateway.__version__)
-        self.assertEqual(agentready_gateway.__version__, "0.2.0")
+        self.assertEqual(agentready_gateway.__version__, "0.3.0")
         from agentready_navigator.__main__ import main as alias_main
         from agentready_gateway.__main__ import main as original_main
         self.assertIs(alias_main, original_main)
@@ -41,15 +43,18 @@ class NavigatorRenameTest(unittest.TestCase):
         self.assertIn("use-existing-tool", out.getvalue())
 
     def test_skill_does_not_treat_cli_as_semantic_classifier(self):
-        self.assertIn("optional CLI is not a semantic classifier", SKILL)
-        self.assertIn("hard requirement", SKILL.lower().replace("hard-requirement", "hard requirement"))
+        self.assertIn("not a semantic classifier", SKILL_ALL)
+        self.assertIn("hard requirement", SKILL_ALL.lower().replace("hard-requirement", "hard requirement"))
         self.assertIn("Unknown authentication is not keyless", SKILL)
-        self.assertIn("CDP is not native Playwright", SKILL)
+        self.assertIn("CDP is not native Playwright", SKILL_ALL)
 
-    def test_user_agents_unchanged(self):
-        helper = (SKILL_DIR / "scripts" / "get-route.mjs").read_text(encoding="utf-8")
-        main = (ROOT / "agentready_gateway" / "__main__.py").read_text(encoding="utf-8")
-        self.assertIn('User-Agent":"AgentReadyGateway/0.2"', helper.replace(" ", ""))
-        self.assertIn('"User-Agent": "AgentReadyGateway/0.1"', main)
-        self.assertNotIn("AgentReadyNavigator", helper)
-        self.assertNotIn("AgentReadyNavigator", main)
+    def test_user_agents_consistent(self):
+        # 0.3: one User-Agent for every network path (Node helpers and Python CLI).
+        ua = "AgentReadyNavigator/0.3"
+        files = [SKILL_DIR / "scripts" / "get-route.mjs", SKILL_DIR / "scripts" / "search.mjs",
+                 ROOT / "agentready_gateway" / "__main__.py"]
+        for f in files:
+            text = f.read_text(encoding="utf-8")
+            self.assertIn(ua, text, f.name)
+            self.assertNotIn("AgentReadyGateway/", text, f.name)
+            self.assertEqual(len(set(re.findall(r"AgentReady[A-Za-z]+/\d+(?:\.\d+)*", text))), 1, f.name)

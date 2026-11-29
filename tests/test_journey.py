@@ -28,7 +28,11 @@ class JourneyTest(unittest.TestCase):
     def test_unknown(self):
         result = discover("find scientific papers with open access full text")
         self.assertEqual(result["status"], "fallback")
-        self.assertEqual(result["next_discovery_url"], "https://agentready-tools.com/task.md")
+        # 0.3: an unmatched intent goes straight to one bounded search hop with
+        # generic terms; the task index stays available as the semantic fallback.
+        self.assertEqual(result["next_discovery_url"],
+                         "https://agentready-tools.com/api/search?q=scientific+papers+open+access+full+text&limit=5")
+        self.assertEqual(result["task_index_url"], "https://agentready-tools.com/task.md")
 
     def test_existing_route(self):
         result = discover("track parcel")

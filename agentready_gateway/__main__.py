@@ -10,6 +10,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ORIGIN = "https://agentready-tools.com"
 INDEX = ORIGIN + "/task.md"
+USER_AGENT = "AgentReadyNavigator/0.3"
 MAX_BYTES = 1024 * 1024
 ROW = re.compile(r"^- \[([^\]\n]{1,200})\]\(https://agentready-tools\.com/task/([a-z0-9]+(?:-[a-z0-9]+)*)\.md\)(?:\s|$)")
 # Small editorial alias set. Canonical IDs must be present in the current index.
@@ -42,7 +43,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def load_index():
     # Fetch only the fixed public index. No user prompt goes over the network.
-    request = Request(INDEX, headers={"Accept": "text/markdown, text/plain", "User-Agent": "AgentReadyGateway/0.1"})
+    request = Request(INDEX, headers={"Accept": "text/markdown, text/plain", "User-Agent": USER_AGENT})
     with build_opener(NoRedirect()).open(request, timeout=12) as response:
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:

@@ -8,7 +8,9 @@ This document was brought forward from the stale draft in gateway PR #3 and reba
 
 Run `python3 scripts/check_first_use.py --repo /path/to/navigator-checkout`. Record target commit, Python version, output and exit code. This is a manually invoked acceptance probe for the candidate discover command; it is intentionally not added to CI. It includes positive, ambiguity, native bypass, negated intent and hard access constraints. Report failures without changing expectations simply to make the suite green. Passing proves neither installation nor automatic Skill activation.
 
-Recorded on current main (`9036555247136f068f766bafe9aa319c7ee5561c`) and re-run after the rename, Python 3.13.5: **7/10 passed, exit 1**. Failures are the known keyword-CLI limitations, unchanged by the rename:
+Update 2026-11-29 (0.3.0): **10/10 passed, exit 0**, with the cases below unchanged. The fix is a general negation and constraint parser (`agentready_gateway/constraints.py`) plus `authentication` and `deployment` checks on card candidates, covered by separate tests in `tests/test_constraints.py` with different phrasings. It is still a keyword tool, not a semantic classifier.
+
+Previous record, on main (`9036555247136f068f766bafe9aa319c7ee5561c`) and re-run after the rename, Python 3.13.5: **7/10 passed, exit 1**. Failures are the known keyword-CLI limitations, unchanged by the rename:
 
 - `negated-tables`: "Extract PDF text; no tables needed" returns a `pdf-tables` shortlist.
 - `local-only`: "Run Playwright locally, no cloud or hosted services" returns the `remote-playwright` shortlist (violates the local-only requirement).

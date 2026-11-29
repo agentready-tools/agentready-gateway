@@ -145,7 +145,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyGateway/0.2");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.3");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -193,7 +193,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyGateway/0.2");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.3");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },

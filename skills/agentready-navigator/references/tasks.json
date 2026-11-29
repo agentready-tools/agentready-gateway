@@ -14,15 +14,18 @@
     },
     {
       "id": "check-weather",
-      "label": "Check the weather"
+      "label": "Check the weather",
+      "keyless_action": "https://agentready-tools.com/do/weather.json?lat=<lat>&lon=<lon>&tz=<IANA zone>"
     },
     {
       "id": "convert-currency",
-      "label": "Convert currency"
+      "label": "Convert currency",
+      "keyless_action": "https://agentready-tools.com/do/currency.json?from=<ISO>&to=<ISO>&amount=<n>"
     },
     {
       "id": "track-parcel",
-      "label": "Track a parcel"
+      "label": "Track a parcel",
+      "keyless_action": "https://agentready-tools.com/do/track.json?number=<tracking number>"
     },
     {
       "id": "compare-products",
@@ -264,5 +267,6 @@
       "id": "automate-a-workflow",
       "label": "Automate a workflow"
     }
-  ]
+  ],
+  "keyless_actions_source": "https://agentready-tools.com/do.md"
 }

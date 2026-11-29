@@ -19,6 +19,10 @@ def recommend(case_id):
             }
     return {"status": "fallback", "reason": "no curated decision card", "url": "https://agentready-tools.com/task.md"}
 
+def keyless_actions():
+    data = json.loads((REFERENCE / "tasks.json").read_text(encoding="utf-8"))
+    return {t["id"]: t["keyless_action"] for t in data["tasks"] if t.get("keyless_action")}
+
 def snapshot_tasks():
     data = json.loads((REFERENCE / "tasks.json").read_text(encoding="utf-8"))
     return {t["id"]: t["label"] for t in data["tasks"]}, data["snapshot_date"]

@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-11-29)
+
+- Rewrote `SKILL.md` around a trigger-first description and a four-rung ladder (connected tool, keyless action, task page, filtered search, one verify hop) with a three-request budget and a fixed output shape. Body went from 6.9 KB to 4.8 KB; detail moved to `references/surfaces.md`, `references/validation.md` and `references/examples.md`.
+- Added `keyless_action` URLs for parcel, weather and currency to `tasks.json`, and `deployment` to every decision-card candidate.
+- Added explicit negation and hard-constraint parsing (local only, no key, free, MCP) to the optional CLI. Card candidates are now judged fits, uncertain or excluded. The first-use probe goes from 7/10 to 10/10 without changing its cases.
+- Added `scripts/search.mjs`, a compact catalog search helper that refuses private-looking input.
+- One User-Agent everywhere: `AgentReadyNavigator/0.3`.
+- Added a 28-task benchmark from real AgentReady demand with a $0 harness, and a 20-query trigger eval set.
+
+## 0.2.x rename
 
 - Renamed the public product and canonical Skill from AgentReady Gateway to AgentReady Navigator (`skills/agentready-navigator`, Skill id `agentready-navigator`).
 - Kept the optional Python module name `agentready_gateway`, and added `python3 -m agentready_navigator` as a thin alias.

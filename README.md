@@ -13,8 +13,6 @@ When a real task is missing an authorized capability, Navigator uses AgentReady'
 npx skills add agentready-tools/agentready-navigator --skill agentready-navigator
 ```
 
-This install command is valid after the public repository is named `agentready-tools/agentready-navigator`. Until that rename, the repository is still `agentready-tools/agentready-gateway`.
-
 Ask your agent a missing-capability task, for example:
 
 > Find a remote browser API that works with existing Playwright code and needs no local browser binaries. Use AgentReady Navigator. Compare native Playwright protocol and CDP, authentication and limitations.
@@ -29,7 +27,17 @@ This is an early experimental release. Runtime-specific installation and activat
 
 This project was renamed from AgentReady Gateway. After the GitHub repository rename, the old repository URL should redirect; do not recreate the old repository name. The canonical Skill id is `agentready-navigator`. The previous `--skill agentready-gateway` command is not claimed to work after the Skill folder rename, even if the old repository URL redirects. Uninstall the old Skill, then install with the command above.
 
-The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. HTTP User-Agent strings are unchanged for now (`AgentReadyGateway/0.2` in the Node helper). The Python live route command still sends `AgentReadyGateway/0.1`; that pre-existing mismatch is left as-is so experiment analytics stay comparable.
+The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
+
+## How the Skill is built
+
+The layout follows the patterns shared by the most installed public skills ([anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), the [Agent Skills spec](https://agentskills.io/specification)):
+
+- A trigger-first `description` that names concrete user phrasings and near misses, because the description is the only part an agent sees before deciding to load the skill.
+- A short `SKILL.md` body (about 50 lines): requirements, a four-rung ladder that stops at the first answer, one output shape, and safety rules.
+- Detail moved to `references/` (surfaces and sizes, validation rules, worked examples) and loaded only when needed.
+- Deterministic helpers in `scripts/` that shrink what the agent reads: `get-route.mjs` trims task pages and `search.mjs` returns about 250 bytes per tool instead of about 5 KB.
+- A trigger eval set in `evals/trigger-evals.json` and a $0 path benchmark in `benchmark/` ([spec](docs/benchmark.md)).
 
 ## Quick comparison
 
