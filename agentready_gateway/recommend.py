@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-REFERENCE = Path(__file__).resolve().parents[1] / "skills" / "agentready-gateway" / "references"
+REFERENCE = Path(__file__).resolve().parents[1] / "skills" / "agentready-navigator" / "references"
 
 def recommend(case_id):
     data = json.loads((REFERENCE / "playbooks.json").read_text(encoding="utf-8"))

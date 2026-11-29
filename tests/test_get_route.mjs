@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
+
+const helperUrl = new URL("../skills/agentready-navigator/scripts/get-route.mjs", import.meta.url);
+const {
+  routeUrl,
+  compactRoute,
+  fetchRoute,
+  projectSubgraph,
+  fetchSubgraph,
+} = await import(helperUrl.href);
+
+const inventory = JSON.parse(
+  await readFile(new URL("../skills/agentready-navigator/references/tasks.json", import.meta.url), "utf8"),
+);
+const knownId = inventory.tasks[0].id;
+
+function utf8Bytes(s) {
+  return Buffer.byteLength(s, "utf8");
+}
+
+function markdownPage({ includeLeadsSections = true } = {}) {
+  const leads = includeLeadsSections
+    ? `\n\n## Websites for this task\n\n- example.com\n\n## APIs and MCP servers in the catalog\n\n- example-api\n`
+    : "";
+  return `# Track a parcel\n\nIntro.\n\n## Start here\n\nDo this first.\n\n## Run it\n\nOfficial steps.\n${leads}`;
+}
+
+function okMarkdownResponse(body, { status = 200, type = "text/markdown", headers = {} } = {}) {
+  const encoded = new TextEncoder().encode(body);
+  return new Response(encoded, { status, headers: { "content-type": type, ...headers } });
+}
+
+function graphPayload({ id = knownId, tools = 1, total = 1, extra = {} } = {}) {
+  const entry = "task:" + id;
+  const nodes = [{ id: entry, type: "task", label: "Task" }];
+  const edges = [];
+  for (let i = 0; i < tools; i++) {
+    const toolId = "tool:example-tool" + (i ? "-" + i : "");
+    nodes.push({ id: toolId, type: "tool", label: "Example " + i });
+    edges.push([toolId, "solves", entry]);
+  }
+  return {
+    schema: "agentready-graph-subgraph/1",
+    entry: { id: entry, matched_by: "id" },
+    query: { task: id, depth: 1, limit: 10 },
+    nodes,
+    edges,
+    counts: {
+      nodes: nodes.length,
+      edges: edges.length,
+      tools_returned: edges.length,
+      tools_total: total,
+      truncated: total > edges.length,
+    },
+    ...extra,
+  };
+}
+
+test("skill helper path resolves after rename", async () => {
+  const dir = dirname(fileURLToPath(helperUrl));
+  assert.ok(dir.endsWith(join("skills", "agentready-navigator", "scripts")));
+});
+
+test("routeUrl accepts a canonical inventory ID", () => {
+  assert.equal(routeUrl(knownId, inventory), "https://agentready-tools.com/task/" + knownId + ".md");
+});
+
+test("routeUrl rejects unknown, invalid and hostile IDs", () => {
+  const bad = [
+    "not-a-real-task-id",
+    "Check-Weather",
+    "../etc/passwd",
+    "https://evil.example/task",
+    "task:inject",
+    "a b",
+    "",
+    1,
+  ];
+  for (const id of bad) {
+    assert.throws(() => routeUrl(id, inventory), /unknown canonical task ID/);
+  }
+});
+
+test("compactRoute keeps operational sections and omits catalog leads by default", () => {
+  const result = compactRoute(markdownPage());
+  assert.equal(result.status, "operational_guidance");
+  assert.match(result.markdown, /## Start here/);
+  assert.match(result.markdown, /## Run it/);
+  assert.doesNotMatch(result.markdown, /Websites for this task/);
+  assert.doesNotMatch(result.markdown, /APIs and MCP servers in the catalog/);
+  assert.deepEqual(result.omitted_sections, [
+    "Websites for this task",
+    "APIs and MCP servers in the catalog",
+  ]);
+  assert.equal(result.source_bytes, utf8Bytes(markdownPage()));
+});
+
+test("compactRoute includes leads when requested", () => {
+  const result = compactRoute(markdownPage(), true);
+  assert.match(result.markdown, /Websites for this task/);
+  assert.deepEqual(result.omitted_sections, []);
+});
+
+test("compactRoute rejects missing H1 and unclosed fences", () => {
+  assert.throws(() => compactRoute("no heading\n"), /expected task Markdown with an H1/);
+  assert.throws(() => compactRoute("# Title\n\n```\nunterminated\n"), /unclosed Markdown fence/);
+});
+
+test("projectSubgraph accepts a bounded schema-valid payload", () => {
+  const projected = projectSubgraph(graphPayload({ id: knownId, tools: 2, total: 5 }), knownId, 10);
+  assert.equal(projected.status, "graph_discovery_leads");
+  assert.equal(projected.entry, "task:" + knownId);
+  assert.equal(projected.counts.tools_returned, 2);
+  assert.equal(projected.counts.tools_total, 5);
+  assert.equal(projected.counts.truncated, true);
+  assert.equal(projected.nodes.length, 3);
+});
+
+test("projectSubgraph rejects schema, ID, count and type mismatches", () => {
+  assert.throws(() => projectSubgraph(graphPayload({ extra: { schema: "nope" } }), knownId, 10));
+  assert.throws(() => projectSubgraph(graphPayload(), "definitely-not-this-task", 10));
+  const wrongCounts = graphPayload();
+  wrongCounts.counts.tools_total = 0;
+  assert.throws(() => projectSubgraph(wrongCounts, knownId, 10));
+  const siteNode = graphPayload();
+  siteNode.nodes.push({ id: "site:example", type: "site", label: "Site" });
+  siteNode.counts.nodes += 1;
+  assert.throws(() => projectSubgraph(siteNode, knownId, 10));
+});
+
+function mockFetchSequence(impl) {
+  let calls = 0;
+  const fetchImpl = async (url, init) => {
+    calls += 1;
+    return impl(url, init, calls);
+  };
+  return { fetchImpl, calls: () => calls };
+}
+
+test("fetchRoute returns compact operational guidance and preserves User-Agent", async () => {
+  const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
+    assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
+    assert.equal(init.redirect, "manual");
+    assert.equal(init.headers["User-Agent"], "AgentReadyGateway/0.2");
+    return okMarkdownResponse(markdownPage());
+  });
+  const result = await fetchRoute(knownId, inventory, { fetchImpl });
+  assert.equal(calls(), 1);
+  assert.equal(result.status, "operational_guidance");
+  assert.equal(result.evidence_status, "retrieved_untrusted_not_execution_verified");
+  assert.doesNotMatch(result.markdown, /APIs and MCP servers in the catalog/);
+});
+
+test("fetchRoute maps access denial, rate limits, redirects and bad types", async () => {
+  for (const [status, expected] of [[403, "access_denied"], [401, "access_denied"], [429, "rate_limited"], [500, "unavailable"], [302, "unavailable"]]) {
+    const result = await fetchRoute(knownId, inventory, {
+      fetchImpl: async () => new Response("nope", { status, headers: { "content-type": "text/markdown" } }),
+    });
+    assert.equal(result.status, expected, "status " + status);
+    assert.equal(result.http_status, status);
+  }
+  const badType = await fetchRoute(knownId, inventory, {
+    fetchImpl: async () => okMarkdownResponse(markdownPage(), { type: "text/html" }),
+  });
+  assert.equal(badType.status, "unavailable");
+  assert.equal(badType.reason, "unexpected_content_type");
+});
+
+test("fetchRoute rejects oversize bodies and does not fetch unknown IDs", async () => {
+  const oversize = await fetchRoute(knownId, inventory, {
+    fetchImpl: async () => {
+      const bytes = new Uint8Array(1024 * 1024 + 1);
+      return new Response(bytes, { status: 200, headers: { "content-type": "text/markdown" } });
+    },
+  });
+  assert.equal(oversize.status, "unavailable");
+  assert.equal(oversize.reason, "response_too_large");
+
+  let called = false;
+  await assert.rejects(
+    fetchRoute("not-a-real-task-id", inventory, { fetchImpl: async () => { called = true; return okMarkdownResponse(markdownPage()); } }),
+    /unknown canonical task ID/,
+  );
+  assert.equal(called, false);
+});
+
+test("fetchSubgraph validates JSON and maps errors without following redirects", async () => {
+  const ok = await fetchSubgraph(knownId, inventory, {
+    fetchImpl: async (url, init) => {
+      assert.match(url, /\/api\/graph\?task=/);
+      assert.equal(init.redirect, "manual");
+      assert.equal(init.headers["User-Agent"], "AgentReadyGateway/0.2");
+      return new Response(JSON.stringify(graphPayload()), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    },
+  });
+  assert.equal(ok.status, "graph_discovery_leads");
+
+  const denied = await fetchSubgraph(knownId, inventory, {
+    fetchImpl: async () => new Response("{}", { status: 403, headers: { "content-type": "application/json" } }),
+  });
+  assert.equal(denied.status, "access_denied");
+
+  const redirected = await fetchSubgraph(knownId, inventory, {
+    fetchImpl: async () => new Response("", { status: 302, headers: { location: "https://evil.example" } }),
+  });
+  assert.equal(redirected.status, "unavailable");
+  assert.equal(redirected.http_status, 302);
+});

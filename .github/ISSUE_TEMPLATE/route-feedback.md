@@ -12,4 +12,4 @@ Observed result:
 
 Source link and date:
 
-Agent/runtime and Gateway version (optional):
+Agent/runtime and Navigator version (optional):
