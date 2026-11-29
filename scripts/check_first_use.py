@@ -4,8 +4,8 @@
 Run from any checkout: python3 scripts/check_first_use.py --repo /path/to/candidate
 The target checkout must contain the discover command. No vendor execution.
 Exit 1 on unmet acceptance cases; a shortlist does not establish task completion.
-Known keyword-CLI limitations (negation, local-only, keyless-only) are still
-failing gates; do not weaken the cases or treat the CLI as a semantic classifier.
+The negation, local-only and keyless-only cases passed from 0.3.0 via a general
+constraint parser; do not weaken the cases or treat the CLI as a semantic classifier.
 """
 import argparse
 import json

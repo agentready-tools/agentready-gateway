@@ -37,10 +37,11 @@ export function compactRoute(markdown, includeLeads=false) {
   return {status:operational?"operational_guidance":"discovery_leads_only",markdown:selected.map(s=>s.lines.join("\n").trim()).filter(Boolean).join("\n\n")+"\n",omitted_sections:omitted,source_bytes:utf8Bytes(markdown)};
 }
 
+export const USER_AGENT = "AgentReadyNavigator/0.3";
 const MAX_BYTES = 1024 * 1024;
 export async function fetchRoute(id, inventory, {includeLeads=false, fetchImpl=fetch}={}) {
   const url=routeUrl(id,inventory);
-  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":"AgentReadyGateway/0.2"}});
+  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":USER_AGENT}});
   if(!response.ok){
     if(response.body) await response.body.cancel();
     return {status:response.status===401||response.status===403?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,source:url};
@@ -95,7 +96,7 @@ export async function fetchSubgraph(id, inventory, {fetchImpl=fetch}={}) {
   routeUrl(id,inventory); // validate exact local canonical ID before any network call
   const limit=10;
   const url="https://agentready-tools.com/api/graph?task="+id+"&depth=1&limit="+limit;
-  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json","User-Agent":"AgentReadyGateway/0.2"}});
+  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json","User-Agent":USER_AGENT}});
   if(!response.ok){
     if(response.body)await response.body.cancel();
     return {status:response.status===401||response.status===403?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,source:url};

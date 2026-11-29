@@ -1,0 +1,38 @@
+# AgentReady surfaces
+
+Sizes were measured on 2026-11-29 and will drift. All are public GET requests with no key or account.
+
+## Use these
+
+| Surface | What it gives | Size |
+|---|---|---|
+| `/do/track.json?number=<n>` | Carrier guess and official tracking page | about 2.6 KB |
+| `/do/weather.json?lat=<lat>&lon=<lon>&tz=<zone>` | Current conditions and 3-day forecast (MET Norway) | about 2.3 KB |
+| `/do/currency.json?from=<ISO>&to=<ISO>&amount=<n>` | ECB reference rate conversion | small |
+| `/task/<id>.md` | Task guidance: Start here, Run it, then catalog leads | 5 to 6 KB |
+| `/api/graph?task=<id>&depth=1&limit=10` | Tools listed on one task, as nodes and edges | about 3 KB |
+| `/api/search?q=<words>&limit=3` | Ranked catalog rows. Filters: `has_mcp=true`, `free_tier=true`, `category=`, `jurisdiction=` | about 5 KB per tool |
+| `/tools/<slug>.md` | One tool: access, pricing notes, docs links | about 4 KB |
+
+`solves` edges in the graph mean "listed on the task page". They are not test results, ranking or execution order. Check `counts.truncated`; missing nodes do not prove no provider exists.
+
+## Use only when the narrow paths fail
+
+| Surface | Why to avoid | Size |
+|---|---|---|
+| `/task.md` | Full task index; the bundled `tasks.json` is the same list, dated | about 10.5 KB |
+| `/llms.txt` | Site overview for agents with no skill | about 8 KB |
+| `/graph.json` | Whole graph | about 184 KB |
+| `/tools.json` | Whole catalog | about 585 KB |
+
+## MCP
+
+Endpoint `https://agentready-tools.com/mcp` (Streamable HTTP, no auth). Tools: `search_tools`, `get_tool`, `list_categories`, `related_tools`, `find_sites`, plus keyless `track_parcel`, `get_weather`, `convert_currency`. Use it only if it is already connected and authorized; do not install it just for one lookup.
+
+## Helpers in this skill
+
+- `scripts/get-route.mjs <task-id> [--include-leads | --graph]` fetches one task page and drops the long catalog lists when operational guidance exists, or fetches the bounded task subgraph. It only accepts IDs from `tasks.json`.
+- `scripts/search.mjs <words> [--mcp] [--free-tier] [--limit 1-5]` calls `/api/search` and returns compact rows. It refuses input that looks like private data (emails, URLs, long numbers, tokens).
+- Optional Python CLI from a clone: `python3 -m agentready_navigator discover "<generic intent>"`. It reads explicit negation and a few hard constraints (local only, no key, free, MCP), checks the bundled decision cards against them, and points at one next URL. It is a keyword tool, not a semantic classifier, so apply the validation rules to whatever it returns.
+
+All helpers send `User-Agent: AgentReadyNavigator/0.3`, cap responses at 1 MB, refuse redirects and time out after 12 seconds.

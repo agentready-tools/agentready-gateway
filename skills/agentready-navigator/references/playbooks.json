@@ -21,7 +21,8 @@
           "evidence": [
             "https://developers.llamaindex.ai/llamaparse/parse/features/tables/"
           ],
-          "limitations": "Verify access and plan; output structure does not guarantee cell accuracy."
+          "limitations": "Verify access and plan; output structure does not guarantee cell accuracy.",
+          "deployment": "hosted"
         },
         {
           "slug": "reducto",
@@ -36,7 +37,8 @@
             "https://docs.reducto.ai/configs/parse/table-output-formats",
             "https://docs.reducto.ai/quickstart"
           ],
-          "limitations": "Verify exact requested format, plan, and sample accuracy before uploading."
+          "limitations": "Verify exact requested format, plan, and sample accuracy before uploading.",
+          "deployment": "hosted"
         }
       ],
       "next_step": "Confirm desired output and upload permission; verify current pricing and test one representative non-sensitive file."
@@ -59,7 +61,8 @@
           "evidence": [
             "https://docs.browserless.io/overview/getting-started/connect-playwright"
           ],
-          "limitations": "CDP does not support every native Playwright feature; check protocol compatibility."
+          "limitations": "CDP does not support every native Playwright feature; check protocol compatibility.",
+          "deployment": "hosted"
         },
         {
           "slug": "browserbase-mcp",
@@ -73,7 +76,8 @@
           "evidence": [
             "https://www.browserbase.com/templates/playwright"
           ],
-          "limitations": "Requires provisioned session and credentials; this reference describes Playwright, not proof of MCP equivalence."
+          "limitations": "Requires provisioned session and credentials; this reference describes Playwright, not proof of MCP equivalence.",
+          "deployment": "hosted"
         }
       ],
       "next_step": "Confirm existing Playwright features and session budget; choose a protocol before obtaining authorized credentials."
@@ -96,7 +100,8 @@
           "evidence": [
             "https://docs.parallel.ai/task-api/task-quickstart"
           ],
-          "limitations": "Verify processor, pricing, limits and source policy before submitting a task."
+          "limitations": "Verify processor, pricing, limits and source policy before submitting a task.",
+          "deployment": "hosted"
         },
         {
           "slug": "exa-agent-api",
@@ -110,10 +115,12 @@
           "evidence": [
             "https://exa.ai/docs/reference/agent-api/create-a-run"
           ],
-          "limitations": "Verify output schema, run budget and retrieval behavior; no invocation tested."
+          "limitations": "Verify output schema, run budget and retrieval behavior; no invocation tested.",
+          "deployment": "hosted"
         }
       ],
       "next_step": "Confirm that external delegation is authorized, define output schema and spending limit, and verify current vendor documentation."
     }
-  ]
+  ],
+  "deployment_note": "deployment describes the offering documented in the card's evidence; self-hosted variants are not evaluated."
 }

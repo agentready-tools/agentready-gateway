@@ -1,0 +1,25 @@
+{
+  "note": "Trigger eval set in the anthropics/skill-creator format (should_trigger true/false). Near misses are deliberate. Run with a description-optimization loop only in a separate, approved paid evaluation.",
+  "queries": [
+    {"query": "is there an MCP server my agent can use to drive a browser? needs to work with playwright", "should_trigger": true},
+    {"query": "I need weather forecasts inside my agent, what are my options without signing up anywhere", "should_trigger": true},
+    {"query": "which API should I use to send SMS from the support bot we're building", "should_trigger": true},
+    {"query": "my pipeline needs to pull tables out of scanned supplier PDFs, find something that does that well", "should_trigger": true},
+    {"query": "where is my parcel 1Z999AA10123456784", "should_trigger": true},
+    {"query": "compare job board scrapers for a recruiting agent, cheapest that still works", "should_trigger": true},
+    {"query": "I'm writing an agent that has to look up drug interactions. what data source can it call?", "should_trigger": true},
+    {"query": "find me a free tier vector database with an MCP server for agent memory", "should_trigger": true},
+    {"query": "the plan is stuck because we have no way to get Google Maps reviews programmatically, sort that out", "should_trigger": true},
+    {"query": "hand off this literature review to an external research agent that returns citations", "should_trigger": true},
+    {"query": "write a python function that parses this PDF I already loaded with pypdf", "should_trigger": false},
+    {"query": "use the GitHub connector to list my open pull requests", "should_trigger": false},
+    {"query": "what's the difference between REST and GraphQL, explain like I'm new", "should_trigger": false},
+    {"query": "fix the failing playwright test in tests/login.spec.ts", "should_trigger": false},
+    {"query": "convert this CSV of prices to euros using the rates column already in the file", "should_trigger": false},
+    {"query": "write a blog post about the best APIs for AI agents in 2026", "should_trigger": false},
+    {"query": "debug why our Twilio webhook returns 500", "should_trigger": false},
+    {"query": "summarize this article I pasted", "should_trigger": false},
+    {"query": "install the agentready MCP server in my Claude config", "should_trigger": false},
+    {"query": "review my SKILL.md frontmatter for spec compliance", "should_trigger": false}
+  ]
+}
