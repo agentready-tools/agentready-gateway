@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (2026-11-30)
+
+- `get-route.mjs` resolves aliases from the bundled `tasks.json` (including hyphen/underscore variants) and, on a miss, suggests the nearest task IDs. The Skill now says to grep or search `tasks.json` rather than guess an ID.
+- Refreshed the bundled `tasks.json` from production (`https://agentready-tools.com/task.md`, 2026-11-30), including `track-issues`, `generate-speech` and `synthesize-research`, plus official synonyms as aliases. The three keyless actions are unchanged.
+- Internal dogfood and harness runs may set `AGENTREADY_NAVIGATOR_INTERNAL=1` to send `AgentReadyNavigator/0.3 (internal)`. Real user installs keep `AgentReadyNavigator/0.3`.
+
 ## 0.3.0 (2026-11-29)
 
 - Rewrote `SKILL.md` around a trigger-first description and a four-rung ladder (connected tool, keyless action, task page, filtered search, one verify hop) with a three-request budget and a fixed output shape. Body went from 6.9 KB to 4.8 KB; detail moved to `references/surfaces.md`, `references/validation.md` and `references/examples.md`.

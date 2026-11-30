@@ -11,6 +11,10 @@ const {
   fetchRoute,
   projectSubgraph,
   fetchSubgraph,
+  resolveTaskId,
+  suggestTaskIds,
+  requestUserAgent,
+  USER_AGENT,
 } = await import(helperUrl.href);
 
 const inventory = JSON.parse(
@@ -72,7 +76,6 @@ test("routeUrl accepts a canonical inventory ID", () => {
 test("routeUrl rejects unknown, invalid and hostile IDs", () => {
   const bad = [
     "not-a-real-task-id",
-    "Check-Weather",
     "../etc/passwd",
     "https://evil.example/task",
     "task:inject",
@@ -83,6 +86,7 @@ test("routeUrl rejects unknown, invalid and hostile IDs", () => {
   for (const id of bad) {
     assert.throws(() => routeUrl(id, inventory), /unknown canonical task ID/);
   }
+  assert.equal(routeUrl("Check-Weather", inventory), "https://agentready-tools.com/task/check-weather.md");
 });
 
 test("compactRoute keeps operational sections and omits catalog leads by default", () => {
@@ -212,4 +216,71 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
   });
   assert.equal(redirected.status, "unavailable");
   assert.equal(redirected.http_status, 302);
+});
+
+test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
+  const issues = resolveTaskId("track-issues", inventory);
+  assert.equal(issues.id, "track-issues");
+  assert.equal(issues.match, "id");
+  const underscored = resolveTaskId("track_issues", inventory);
+  assert.equal(underscored.id, "track-issues");
+  assert.equal(underscored.match, "alias");
+  const synonym = resolveTaskId("issue tracking", inventory);
+  assert.equal(synonym.id, "track-issues");
+  assert.equal(synonym.match, "alias");
+  assert.equal(routeUrl("track_issues", inventory), "https://agentready-tools.com/task/track-issues.md");
+
+  assert.throws(() => resolveTaskId("not-a-real-task-id", inventory), /unknown canonical task ID/);
+  try { resolveTaskId("track-issue", inventory); assert.fail("expected throw"); }
+  catch (err) {
+    assert.equal(err.message, "unknown canonical task ID");
+    assert.ok(err.suggestions.includes("track-issues"));
+  }
+  const suggestions = suggestTaskIds("track-issue", inventory);
+  assert.ok(suggestions.includes("track-issues"));
+});
+
+test("requestUserAgent stays public unless the internal env var is 1", () => {
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.3");
+  assert.equal(requestUserAgent({}), USER_AGENT);
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.3 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
+});
+
+test("fetchRoute uses the canonical ID after an alias and can send the internal User-Agent", async () => {
+  const seen = {};
+  const previous = process.env.AGENTREADY_NAVIGATOR_INTERNAL;
+  delete process.env.AGENTREADY_NAVIGATOR_INTERNAL;
+  try {
+    await fetchRoute("track_issues", inventory, {
+      fetchImpl: async (url, init) => {
+        seen.defaultUrl = url;
+        seen.defaultUa = init.headers["User-Agent"];
+        return new Response("# Track issues and projects\n\n## Start here\n\nHello.\n", {
+          status: 200,
+          headers: { "content-type": "text/markdown" },
+        });
+      },
+    });
+    assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.3");
+    process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
+    const result = await fetchRoute("issue tracking", inventory, {
+      fetchImpl: async (url, init) => {
+        seen.internalUrl = url;
+        seen.internalUa = init.headers["User-Agent"];
+        return new Response("# Track issues and projects\n\n## Start here\n\nHello.\n", {
+          status: 200,
+          headers: { "content-type": "text/markdown" },
+        });
+      },
+    });
+    assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.3 (internal)");
+    assert.equal(result.match, "alias");
+    assert.equal(result.resolved_from, "issue tracking");
+  } finally {
+    if (previous === undefined) delete process.env.AGENTREADY_NAVIGATOR_INTERNAL;
+    else process.env.AGENTREADY_NAVIGATOR_INTERNAL = previous;
+  }
 });

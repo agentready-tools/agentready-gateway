@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkTerms, searchUrl, compactSearch, fetchSearch, USER_AGENT } from "../skills/agentready-navigator/scripts/search.mjs";
+import { checkTerms, searchUrl, compactSearch, fetchSearch, USER_AGENT, requestUserAgent } from "../skills/agentready-navigator/scripts/search.mjs";
 
 test("searchUrl builds a bounded filtered query", () => {
   assert.equal(searchUrl("hosted browser", { mcp: true, freeTier: true, limit: 2 }),
@@ -36,4 +36,10 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
   assert.equal(r.status, "search_leads");
   const denied = await fetchSearch("hosted browser", {}, async () => new Response("no", { status: 429 }));
   assert.equal(denied.status, "rate_limited");
+});
+
+test("requestUserAgent stays public unless the internal env var is 1", () => {
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.3");
+  assert.equal(requestUserAgent({}), USER_AGENT);
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.3 (internal)");
 });

@@ -6,6 +6,9 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
 export const USER_AGENT = "AgentReadyNavigator/0.3";
+export function requestUserAgent(env=process.env) {
+  return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
+}
 const MAX_BYTES = 1024 * 1024;
 
 export function checkTerms(terms) {
@@ -52,7 +55,7 @@ export function compactSearch(data, limit = 3) {
 
 export async function fetchSearch(terms, opts = {}, fetchImpl = fetch) {
   const url = searchUrl(terms, opts);
-  const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { Accept: "application/json", "User-Agent": USER_AGENT } });
+  const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { Accept: "application/json", "User-Agent": requestUserAgent() } });
   if (!response.ok) {
     if (response.body) await response.body.cancel();
     return { status: response.status === 401 || response.status === 403 ? "access_denied" : response.status === 429 ? "rate_limited" : "unavailable", http_status: response.status, source: url };
