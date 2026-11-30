@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 (2026-11-30)
+
+- SKILL.md description and triggers rewritten for coding-agent service choice: an LLM provider or gateway, auth/OAuth, payments, transactional email, database or vector store, file storage, hosted browser, scraping or search API, observability, deploy or hosting, or an MCP server. The skill returns the checked official endpoint, auth method, free tier and rate limits from the catalog in 1 to 3 calls.
+- New "When not to use" section: local libraries, SDKs or CLIs you install and run yourself (Remotion, ffmpeg, Manim), edits inside the current repo, or an already-connected tool that already does the job.
+- The find-learning-resources `--find` route is deferred to 0.4.5 until that task page is live.
+
 ## 0.4.3 (2026-11-30)
 
 - Failure tagging: `references/validation.md` maps observed failures and route gaps to AgentReady spec v2.0.1 requirement IDs (`AR-FIND-01` blocked or challenged, `AR-READ-01` JavaScript-only content, `AR-READ-02` soft 404, `AR-READ-11` pricing not readable, `AR-ACT-01` agent-unusable auth, `AR-ACT-02` no API description, `AR-ACT-10` no MCP server or CLI). SKILL.md asks for the tag next to the route state. A 429 with `Retry-After` is not tagged.
