@@ -318,6 +318,24 @@ test("findTasks resolves a wordy text-to-speech intent", () => {
   assert.equal(hits[0]?.id, "generate-speech");
 });
 
+test("findTasks resolves hosted postgres wording to query-database", () => {
+  const hits = findTasks("hosted postgres serverless database for agent app", inventory, 4);
+  assert.equal(hits[0]?.id, "query-database");
+  assert.ok(hits[0].score >= 400);
+});
+
+test("findTasks resolves serverless database to query-database", () => {
+  const hits = findTasks("serverless database", inventory, 4);
+  assert.equal(hits[0]?.id, "query-database");
+  assert.ok(hits[0].score >= 400);
+});
+
+test("findTasks resolves store embeddings to store-agent-memory", () => {
+  const hits = findTasks("store embeddings and retrieve later", inventory, 4);
+  assert.equal(hits[0]?.id, "store-agent-memory");
+  assert.ok(hits[0].score >= 400);
+});
+
 test("checkFindPhrase refuses private-looking input", () => {
   assert.throws(() => checkFindPhrase("email me at user@example.com"), /private data/);
   assert.equal(checkFindPhrase("  text to speech  "), "text to speech");
