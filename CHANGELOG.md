@@ -1,8 +1,11 @@
 # Changelog
 
-## 0.4.6 (unreleased)
+## 0.4.6 (2026-11-30)
 
-- `get-route.mjs --find` aliases: `query-database` now matches hosted Postgres and serverless-database wording; `store-agent-memory` now matches "vector store" and "store embeddings". Offline regression tests cover the phrases that missed in the 0.4.5 dogfood runs. `send-email-api` aliases wait until that task page is live on production.
+- `get-route.mjs --find` aliases from the 0.4.5 dogfood runs: `query-database` matches hosted Postgres and serverless-database wording; `store-agent-memory` matches "vector store" and "store embeddings".
+- Bundled `tasks.json` now includes the live `send-email-api` page, with aliases for "transactional email", "send email api", "password reset email" and "welcome email".
+- `accept-payment` aliases now match "take payments", "accept payments", "merchant of record" and "customer payment".
+- `trace-llm-app` is not in this inventory yet: that task page is not live on production (it rides the 10:00 Israel window on 1 December). The official-skill evidence table requested in issue #16 is still deferred.
 
 
 ## 0.4.5 (2026-11-30)
