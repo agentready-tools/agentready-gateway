@@ -36,7 +36,7 @@ It is early, and we are genuinely excited about what we are seeing. Here is what
 
 - **Getting agents to reach for it.** With the original skill description, Claude Code loaded Navigator in 0 of 6 test sessions. After we rewrote the description to say "load this before you pick an external API", it loaded in 6 of 6. A small pilot (18 sessions), but a clear signal about how much the description matters.
 - **Real coding work.** In our own development, Claude Code and Antigravity used Navigator (we asked them to start with it) to choose providers for a Postgres database, transactional email and LLM tracing.
-- **Shaped by the agents themselves.** After each run we ask the agent what was missing, wrong or confusing. That feedback drove six releases on 30 November 2026 (0.4.0 to 0.4.5) and the new aliases waiting for 0.4.6.
+- **Shaped by the agents themselves.** After each run we ask the agent what was missing, wrong or confusing. That feedback drove six releases on 30 November 2026 (0.4.0 to 0.4.5) and the --find aliases in 0.4.6.
 - **A lab simulation.** In a controlled simulation (a deterministic path model over 28 tasks, not real agent runs), following Navigator's route took about 57% fewer requests and 53% fewer estimated tokens than starting from `/llms.txt`. Validating that with real agent runs is the next step. Method in [docs/benchmark.md](docs/benchmark.md).
 - **What still needs work.** `--find` sometimes misses a task that does exist, and everything above comes from our own tests. We have no independent users yet. That is where you come in.
 

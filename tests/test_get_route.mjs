@@ -336,6 +336,30 @@ test("findTasks resolves store embeddings to store-agent-memory", () => {
   assert.ok(hits[0].score >= 400);
 });
 
+test("findTasks resolves transactional email wording to send-email-api", () => {
+  const hits = findTasks("transactional email API for a Node agent app", inventory, 4);
+  assert.equal(hits[0]?.id, "send-email-api");
+  assert.ok(hits[0].score >= 400);
+});
+
+test("findTasks resolves welcome email to send-email-api", () => {
+  const hits = findTasks("welcome email", inventory, 4);
+  assert.equal(hits[0]?.id, "send-email-api");
+  assert.ok(hits[0].score >= 400);
+});
+
+test("findTasks resolves take payments wording to accept-payment", () => {
+  const hits = findTasks("take payments from customers", inventory, 4);
+  assert.equal(hits[0]?.id, "accept-payment");
+  assert.ok(hits[0].score >= 400);
+});
+
+test("findTasks resolves merchant of record to accept-payment", () => {
+  const hits = findTasks("merchant of record", inventory, 4);
+  assert.equal(hits[0]?.id, "accept-payment");
+  assert.ok(hits[0].score >= 400);
+});
+
 test("checkFindPhrase refuses private-looking input", () => {
   assert.throws(() => checkFindPhrase("email me at user@example.com"), /private data/);
   assert.equal(checkFindPhrase("  text to speech  "), "text to speech");

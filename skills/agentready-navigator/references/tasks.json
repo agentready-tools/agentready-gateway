@@ -212,6 +212,16 @@
       ]
     },
     {
+      "id": "send-email-api",
+      "label": "Send transactional email from an app",
+      "aliases": [
+        "transactional email",
+        "send email api",
+        "password reset email",
+        "welcome email"
+      ]
+    },
+    {
       "id": "manage-crm-contact",
       "label": "Find or update a CRM contact",
       "aliases": [
@@ -405,7 +415,11 @@
       "aliases": [
         "payment api",
         "agent checkout",
-        "payment link"
+        "payment link",
+        "take payments",
+        "accept payments",
+        "merchant of record",
+        "customer payment"
       ]
     },
     {
