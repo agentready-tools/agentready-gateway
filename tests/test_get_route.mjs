@@ -13,9 +13,15 @@ const {
   fetchSubgraph,
   resolveTaskId,
   suggestTaskIds,
+  findTasks,
+  findRoute,
+  checkFindPhrase,
   requestUserAgent,
   USER_AGENT,
 } = await import(helperUrl.href);
+
+// Tests assume a public install unless they set the env var themselves.
+delete process.env.AGENTREADY_NAVIGATOR_INTERNAL;
 
 const inventory = JSON.parse(
   await readFile(new URL("../skills/agentready-navigator/references/tasks.json", import.meta.url), "utf8"),
@@ -283,4 +289,69 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
     if (previous === undefined) delete process.env.AGENTREADY_NAVIGATOR_INTERNAL;
     else process.env.AGENTREADY_NAVIGATOR_INTERNAL = previous;
   }
+});
+
+
+test("findTasks resolves linear create ticket to track-issues", () => {
+  const hits = findTasks("linear create ticket", inventory, 4);
+  assert.equal(hits[0]?.id, "track-issues");
+  assert.ok(hits[0].score >= 400);
+});
+
+test("findTasks resolves text to speech to generate-speech", () => {
+  const hits = findTasks("text to speech", inventory, 4);
+  assert.equal(hits[0]?.id, "generate-speech");
+  const ids = hits.map((h) => h.id);
+  assert.ok(ids.includes("transcribe-audio") || ids.length === 1);
+  assert.notEqual(hits[0]?.id, "transcribe-audio");
+});
+
+test("findTasks keeps speech to text on transcribe-audio", () => {
+  const hits = findTasks("speech to text", inventory, 4);
+  assert.equal(hits[0]?.id, "transcribe-audio");
+});
+
+test("findTasks resolves a wordy text-to-speech intent", () => {
+  const hits = findTasks("which API should my agent use to turn text into speech", inventory, 4);
+  assert.equal(hits[0]?.id, "generate-speech");
+});
+
+test("checkFindPhrase refuses private-looking input", () => {
+  assert.throws(() => checkFindPhrase("email me at user@example.com"), /private data/);
+  assert.equal(checkFindPhrase("  text to speech  "), "text to speech");
+});
+
+test("findRoute fetches only the top match and lists alternate IDs", async () => {
+  const seen = [];
+  const result = await findRoute("linear create ticket", inventory, {
+    fetchImpl: async (url) => {
+      seen.push(url);
+      return new Response("# Track issues and projects\n\n## Start here\n\nLinear MCP first.\n", {
+        status: 200,
+        headers: { "content-type": "text/markdown" },
+      });
+    },
+  });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0], "https://agentready-tools.com/task/track-issues.md");
+  assert.equal(result.status, "operational_guidance");
+  assert.equal(result.match, "find");
+  assert.equal(result.id, "track-issues");
+  assert.match(result.markdown, /Start here/);
+  assert.ok(Array.isArray(result.candidates));
+  assert.ok(result.candidates.length <= 3);
+  assert.ok(!result.candidates.some((c) => c.id === "track-issues"));
+});
+
+test("findRoute does not fetch when nothing scores well", async () => {
+  let called = false;
+  const result = await findRoute("zzzz not a real capability phrase", inventory, {
+    fetchImpl: async () => {
+      called = true;
+      return new Response("nope", { status: 200, headers: { "content-type": "text/markdown" } });
+    },
+  });
+  assert.equal(called, false);
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.reason, "no_task_match");
 });

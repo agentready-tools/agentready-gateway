@@ -6,7 +6,7 @@ license: MIT
 compatibility: Needs public web access for live lookups. Bundled task list and decision cards work offline. Optional helpers need Node.js 18+; nothing needs an AgentReady key or account.
 metadata:
   author: AgentReady Tools
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # AgentReady Navigator
@@ -17,10 +17,10 @@ Get from "I need a tool for this" to one validated next action in the fewest req
 
 Before you open any vendor docs, web-search for providers, or write code against an external API or MCP server, make one Navigator lookup and read its answer:
 
-- the intent matches a task in [tasks.json](references/tasks.json): `node <skill-dir>/scripts/get-route.mjs <task-id>` (or `GET https://agentready-tools.com/task/<id>.md`);
-- otherwise: `node <skill-dir>/scripts/search.mjs <2-6 generic words>` (or `GET https://agentready-tools.com/api/search?q=<words>&limit=3`).
+- first: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` (offline match against [tasks.json](references/tasks.json) IDs, labels and aliases, then one fetch of the top task's Start here block, plus 2-3 alternate IDs);
+- if `--find` has no match: `node <skill-dir>/scripts/search.mjs <2-6 generic words>` (or `GET https://agentready-tools.com/api/search?q=<words>&limit=3`).
 
-Open vendor docs only for a fact that this lookup leaves unverified. If the lookup fails, say so in one line and continue.
+Do not grep `tasks.json` or guess a task ID. Open vendor docs only for a fact that this lookup leaves unverified. If the lookup fails, say so in one line and continue.
 
 ## 1. Write down the hard requirements
 
@@ -36,9 +36,9 @@ Before any lookup, list what the result must satisfy: the output, local or hoste
 | 3 | Hard constraints, or no task fits | `GET https://agentready-tools.com/api/search?q=<2-6 generic words>&limit=3`, add `&has_mcp=true` or `&free_tier=true` when required | about 5 KB per tool |
 | 4 | One fact about one pick is still missing | `GET https://agentready-tools.com/tools/<slug>.md` or the vendor's official docs | about 4 KB |
 
-Map intent to a task ID by grepping or searching [tasks.json](references/tasks.json) (IDs, labels and aliases). Do not guess or invent an ID. If `get-route.mjs` does not recognise the ID, it suggests the nearest IDs from that file; use a suggestion or fall back to search. Use at most three AgentReady requests before you decide or report a blocker. Never pull `tools.json` (585 KB) or `graph.json` (184 KB) for a single task.
+Map intent with one `--find` call; do not grep `tasks.json` or invent an ID. If `--find` has no match or you already have a canonical ID, `get-route.mjs <task-id>` still accepts an ID or alias and suggests the nearest IDs on a miss; otherwise fall back to search. Use at most three AgentReady requests before you decide or report a blocker. Never pull `tools.json` (585 KB) or `graph.json` (184 KB) for a single task.
 
-If Node.js is already available, two helpers cut the bytes you read: `node <skill-dir>/scripts/get-route.mjs <task-id>` accepts a canonical ID or an alias from `tasks.json` and returns the task page without long catalog lists, and `node <skill-dir>/scripts/search.mjs <words> [--mcp] [--free-tier]` returns about 250 bytes per tool instead of 5 KB. If the AgentReady MCP server is connected, `search_tools` and `get_tool` replace rungs 3 and 4, and `track_parcel`, `get_weather` and `convert_currency` replace rung 1. More surfaces: [references/surfaces.md](references/surfaces.md).
+If Node.js is already available, two helpers cut the bytes you read: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` is the default lookup (one call), `node <skill-dir>/scripts/get-route.mjs <task-id>` still works when you already have an ID or alias, and `node <skill-dir>/scripts/search.mjs <words> [--mcp] [--free-tier]` returns about 250 bytes per tool instead of 5 KB. If the AgentReady MCP server is connected, `search_tools` and `get_tool` replace rungs 3 and 4, and `track_parcel`, `get_weather` and `convert_currency` replace rung 1. More surfaces: [references/surfaces.md](references/surfaces.md).
 
 ## 3. Validate, then answer in this shape
 

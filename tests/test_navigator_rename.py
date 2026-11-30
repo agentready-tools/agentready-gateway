@@ -33,7 +33,7 @@ class NavigatorRenameTest(unittest.TestCase):
 
     def test_python_module_name_preserved_and_alias_delegates(self):
         self.assertEqual(agentready_navigator.__version__, agentready_gateway.__version__)
-        self.assertEqual(agentready_gateway.__version__, "0.4.0")
+        self.assertEqual(agentready_gateway.__version__, "0.4.1")
         from agentready_navigator.__main__ import main as alias_main
         from agentready_gateway.__main__ import main as original_main
         self.assertIs(alias_main, original_main)

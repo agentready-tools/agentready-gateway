@@ -4,6 +4,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
 export const USER_AGENT = "AgentReadyNavigator/0.3";
 export function requestUserAgent(env=process.env) {
@@ -50,6 +51,89 @@ export function suggestTaskIds(input, inventory, limit=5) {
   const out=[]; const seen=new Set();
   for(const x of scored){ if(!seen.has(x.id)){ seen.add(x.id); out.push(x.id);} if(out.length===limit) break; }
   return out;
+}
+// Short words we ignore when scoring a free-text intent against task fields.
+// "to" and "into" stay: they distinguish "text to speech" from "speech to text".
+const FIND_STOP = new Set(["a","an","the","and","or","for","of","in","on","at","from","with","my","our","your","me","i","we","it","is","are","be","should","can","how","what","which","do","does","use","using","need","get","go","by","via","please","want","would","like","api","mcp","server","tool","tools","service","provider","agent","turn","turns","convert","converts","converting"]);
+export function checkFindPhrase(phrase) {
+  if (typeof phrase !== "string") throw new Error("find phrase must be a string");
+  const t = phrase.trim().replace(/\s+/g, " ");
+  if (!t || t.length > 160 || t.split(" ").length > 16) throw new Error("use a short generic intent (1-16 words)");
+  if (looksPrivate(t)) throw new Error("terms look like private data; use generic capability words");
+  return t;
+}
+function tokensOf(s) {
+  return String(s).split(/[^a-z0-9]+/).filter(Boolean).map(t => t==="into" ? "to" : t);
+}
+function isSubsequence(small, big) {
+  let i = 0;
+  for (const t of big) {
+    if (t === small[i]) i++;
+    if (i === small.length) return true;
+  }
+  return false;
+}
+export function findTasks(phrase, inventory, limit=4) {
+  const q = normAlias(checkFindPhrase(phrase)).replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  if (!q || !inventory?.tasks) return [];
+  const qHyphen = q.replace(/ /g, "-");
+  const qTokens = tokensOf(q);
+  const qContent = qTokens.filter(t => t.length >= 2 && !FIND_STOP.has(t));
+  const scored = inventory.tasks.map(task => {
+    const fields = [task.id, task.label, ...(task.aliases || [])].map(s => normAlias(s));
+    let score = 0;
+    for (const f of fields) {
+      const fHyphen = f.replace(/ /g, "-");
+      if (f === q || fHyphen === qHyphen || fHyphen === q || f === qHyphen) score = Math.max(score, 1000);
+      if (q.includes(f) && f.length >= 4) score = Math.max(score, 800 + Math.min(f.length, 40));
+      if (f.includes(q) && q.length >= 4) score = Math.max(score, 700);
+      const fToks = tokensOf(f);
+      if (fToks.length >= 2 && isSubsequence(fToks, qTokens)) score = Math.max(score, 600 + fToks.length * 20);
+      const fContent = fToks.filter(t => t.length >= 2 && !FIND_STOP.has(t));
+      const hay = qContent.length ? qContent : qTokens;
+      if (fContent.length >= 2 && isSubsequence(fContent, hay)) score = Math.max(score, 550 + fContent.length * 20);
+    }
+    const fieldToks = new Set(fields.flatMap(f => tokensOf(f)));
+    const content = qContent.length ? qContent : qTokens;
+    if (content.length) {
+      const hits = content.filter(t => fieldToks.has(t) || [...fieldToks].some(ft => (ft.includes(t) || t.includes(ft)) && Math.min(ft.length, t.length) >= 4));
+      score += Math.round((hits.length / content.length) * 300);
+    }
+    let bestD = Infinity;
+    for (const f of fields) bestD = Math.min(bestD, levenshtein(q, f), levenshtein(qHyphen, f.replace(/ /g, "-")));
+    if (bestD <= 3 && q.length >= 4) score += (4 - bestD) * 40;
+    return { id: task.id, label: task.label, score };
+  }).filter(x => x.score >= 200).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  const out = [];
+  const seen = new Set();
+  for (const x of scored) {
+    if (!seen.has(x.id)) { seen.add(x.id); out.push({ id: x.id, label: x.label, score: x.score }); }
+    if (out.length === limit) break;
+  }
+  return out;
+}
+export async function findRoute(phrase, inventory, opts={}) {
+  const terms = checkFindPhrase(phrase);
+  const matches = findTasks(terms, inventory, 4);
+  if (!matches.length || matches[0].score < 400) {
+    return {
+      status: "unavailable",
+      reason: "no_task_match",
+      hint: "try a shorter generic intent, or search.mjs; do not guess a task ID",
+      query: terms,
+      suggestions: matches.length ? matches.map(m => m.id) : suggestTaskIds(terms, inventory),
+    };
+  }
+  const [top, ...rest] = matches;
+  const result = await fetchRoute(top.id, inventory, opts);
+  return {
+    ...result,
+    match: "find",
+    query: terms,
+    id: top.id,
+    label: top.label,
+    candidates: rest.slice(0, 3).map(({ id, label }) => ({ id, label })),
+  };
 }
 function unknownTaskError(input, inventory) {
   const err=new Error("unknown canonical task ID");
@@ -189,9 +273,20 @@ export async function fetchSubgraph(id, inventory, {fetchImpl=fetch}={}) {
 }
 
 async function main(){
-  const args=process.argv.slice(2),id=args[0];
-  if(!id||args.length>2||(args.length===2&&!["--include-leads","--graph"].includes(args[1])))throw new Error("usage: node get-route.mjs <canonical-task-id> [--include-leads|--graph]");
+  const args=process.argv.slice(2);
   const inventory=JSON.parse(await readFile(new URL("../references/tasks.json",import.meta.url),"utf8"));
+  const findIdx=args.indexOf("--find");
+  if(findIdx>=0){
+    if(args.includes("--graph")) throw new Error("usage: node get-route.mjs --find <phrase> [--include-leads]");
+    const phrase=args.filter((a,i)=>i!==findIdx && a!=="--include-leads").join(" ");
+    if(!phrase) throw new Error("usage: node get-route.mjs --find <phrase> [--include-leads]");
+    const result=await findRoute(phrase,inventory,{includeLeads:args.includes("--include-leads")});
+    process.stdout.write(JSON.stringify(result)+"\n");
+    if(!["operational_guidance","discovery_leads_only"].includes(result.status))process.exitCode=1;
+    return;
+  }
+  const id=args[0];
+  if(!id||args.length>2||(args.length===2&&!["--include-leads","--graph"].includes(args[1])))throw new Error("usage: node get-route.mjs <canonical-task-id|--find <phrase>> [--include-leads|--graph]");
   const result=args[1]==="--graph"?await fetchSubgraph(id,inventory):await fetchRoute(id,inventory,{includeLeads:args[1]==="--include-leads"});
   process.stdout.write(JSON.stringify(result)+"\n");
   if(!["operational_guidance","discovery_leads_only","graph_discovery_leads"].includes(result.status))process.exitCode=1;
@@ -201,7 +296,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).hr
     const unknown=error&&error.name==="Error"&&error.message==="unknown canonical task ID";
     const payload={status:"unavailable",reason:unknown?"unknown_task_id":"retrieval_or_validation_failed"};
     if(unknown){
-      payload.hint="grep or search references/tasks.json rather than guessing an ID";
+      payload.hint="use get-route.mjs --find <phrase>, or search references/tasks.json, rather than guessing an ID";
       if(Array.isArray(error.suggestions)&&error.suggestions.length) payload.suggestions=error.suggestions;
     }
     process.stdout.write(JSON.stringify(payload)+"\n");

@@ -11,12 +11,15 @@ export function requestUserAgent(env=process.env) {
 }
 const MAX_BYTES = 1024 * 1024;
 
+export function looksPrivate(terms) {
+  return /[@\/\\]|https?:|\d{5,}|[A-Za-z0-9_-]{24,}/.test(String(terms));
+}
 export function checkTerms(terms) {
   if (typeof terms !== "string") throw new Error("terms must be a string");
   const t = terms.trim().replace(/\s+/g, " ");
   if (!t || t.length > 80 || t.split(" ").length > 8) throw new Error("use 1-8 short generic terms");
   // Refuse things that look like private data rather than capability words.
-  if (/[@\/\\]|https?:|\d{5,}|[A-Za-z0-9_-]{24,}/.test(t)) throw new Error("terms look like private data; use generic capability words");
+  if (looksPrivate(t)) throw new Error("terms look like private data; use generic capability words");
   return t;
 }
 
