@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs public web access for live lookups. Bundled task list and decision cards work offline. Optional helpers need Node.js 18+; nothing needs an AgentReady key or account.
 metadata:
   author: AgentReady Tools
-  version: "0.4.4"
+  version: "0.4.5"
 ---
 
 # AgentReady Navigator
@@ -66,6 +66,10 @@ Unverified: <facts still unknown, or "none">
 ```
 
 Add at most two alternates, and only when they would change the decision. If nothing fits, say which requirement failed and what you checked. A bundled card with no fit does not prove no provider exists.
+
+## Official vendor skill handoff
+
+If an official vendor skill covers the provider you just chose, return that handoff and stop: the publisher, the source URL, the license only if a LICENSE file exists, and the date you checked it. Do not auto-install the skill. Do not copy the vendor's how-to into your answer.
 
 ## 4. Stay safe and get back to work
 

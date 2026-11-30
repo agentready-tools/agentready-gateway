@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5 (2026-11-30)
+
+- SKILL.md: if an official vendor skill covers the provider just chosen, return that handoff (publisher, source URL, license only if a LICENSE file exists, and the checked date) and stop. Do not auto-install the skill, and do not copy the vendor's how-to.
+
 ## 0.4.4 (2026-11-30)
 
 - SKILL.md description and triggers rewritten for coding-agent service choice: an LLM provider or gateway, auth/OAuth, payments, transactional email, database or vector store, file storage, hosted browser, scraping or search API, observability, deploy or hosting, or an MCP server. The skill returns the checked official endpoint, auth method, free tier and rate limits from the catalog in 1 to 3 calls.
