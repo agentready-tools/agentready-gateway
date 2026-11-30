@@ -32,7 +32,7 @@ This is a real run from our tests (Claude Code, Navigator 0.4.5, empty folder, n
 
 ## Where it stands
 
-It is early, and we are genuinely excited about what we are seeing.
+It is early, and we are genuinely excited about what we are seeing. Here is what we have learned so far, including what does not work yet.
 
 - **Getting agents to reach for it.** With the original skill description, Claude Code loaded Navigator in 0 of 6 test sessions. After we rewrote the description to say "load this before you pick an external API", it loaded in 6 of 6. A small pilot (18 sessions), but a clear signal about how much the description matters.
 - **Real coding work.** In our own development, Claude Code and Antigravity used Navigator (we asked them to start with it) to choose providers for a Postgres database, transactional email and LLM tracing.
