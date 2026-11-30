@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Early testers thread
+    url: https://github.com/agentready-tools/agentready-navigator/issues/2
+    about: Tried Navigator on a real task? Tell us how it went.
