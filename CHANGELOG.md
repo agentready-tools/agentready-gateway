@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-11-30)
+
+- `get-route.mjs --find "<generic intent>"` matches a free-text phrase offline against `tasks.json` IDs, labels and aliases, fetches the top match's Start here block in one call, and lists up to three alternate task IDs. The Skill's first step is this one call, not a grep plus a second get-route.
+- `--find` stays local (no new dependencies). `search.mjs` is unchanged and remains the live catalog fallback when no task matches.
+
+
 ## 0.4.0 (2026-11-30)
 
 - `get-route.mjs` resolves aliases from the bundled `tasks.json` (including hyphen/underscore variants) and, on a miss, suggests the nearest task IDs. The Skill now says to grep or search `tasks.json` rather than guess an ID.

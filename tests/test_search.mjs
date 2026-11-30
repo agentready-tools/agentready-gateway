@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkTerms, searchUrl, compactSearch, fetchSearch, USER_AGENT, requestUserAgent } from "../skills/agentready-navigator/scripts/search.mjs";
 
+// Tests assume a public install unless they set the env var themselves.
+delete process.env.AGENTREADY_NAVIGATOR_INTERNAL;
+
 test("searchUrl builds a bounded filtered query", () => {
   assert.equal(searchUrl("hosted browser", { mcp: true, freeTier: true, limit: 2 }),
     "https://agentready-tools.com/api/search?q=hosted+browser&limit=2&has_mcp=true&free_tier=true");
