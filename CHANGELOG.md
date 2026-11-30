@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 (2026-11-30)
+
+- SKILL.md now inlines the validation labels (Fits, Uncertain, Excluded, and after acting: documented route, attempted, verified, partial, or failed) so a first lookup does not need a second read of `references/validation.md`.
+- One-line note that keyless `/do/<name>.json`, `/do/<name>.md` and `/do/<name>` are the same action. The weather row in `surfaces.md` now matches the live endpoint and the task page: a 4-day min/max table, not a 3-day forecast. Rate limits for those actions are still not documented, so they are not claimed.
+
+
 ## 0.4.1 (2026-11-30)
 
 - `get-route.mjs --find "<generic intent>"` matches a free-text phrase offline against `tasks.json` IDs, labels and aliases, fetches the top match's Start here block in one call, and lists up to three alternate task IDs. The Skill's first step is this one call, not a grep plus a second get-route.
