@@ -75,11 +75,11 @@ The layout follows the patterns shared by the most installed public skills ([ant
 - Deterministic helpers in `scripts/` that shrink what the agent reads: `get-route.mjs` trims task pages and `search.mjs` returns about 250 bytes per tool instead of about 5 KB.
 - A trigger eval set in `evals/trigger-evals.json` and a $0 path benchmark in `benchmark/` ([spec](docs/benchmark.md)).
 
-## Measured efficiency
+## Page size per task (bytes)
 
-Most of the saving comes from task pages that have a ready path, meaning a "Start here" or "Run it" section the agent can read on its own. Pages without one barely shrink yet.
+This table measures page size in bytes only. It is not a measure of model tokens, cost or end-to-end agent efficiency. Most of the reduction comes from task pages that have a ready path, meaning a "Start here" or "Run it" section the agent can read on its own. Pages without one barely shrink yet.
 
-| Task page | Full page (bytes) | Focused read (bytes) | Saved |
+| Task page | Full page (bytes) | Focused read (bytes) | Fewer bytes |
 |---|---|---|---|
 | track-parcel | 6,057 | 1,487 | 75% |
 | check-weather | 3,709 | 1,211 | 67% |
