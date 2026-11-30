@@ -1,17 +1,23 @@
 # AgentReady Navigator
 
-**Find the shortest feasible path from task to outcome.**
+**An Agent Skill that finds the right API, MCP server or keyless endpoint for a task your agent cannot do yet.**
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Read the Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)](skills/agentready-navigator/SKILL.md)
 
-When a real task is missing an authorized capability, Navigator uses AgentReady's live task graph and guidance to find a feasible next step, validate fit, and return to the original work. It is not a proxy, execution platform, or a replacement for tools you already have.
+- **What it is:** a `SKILL.md` with two small helper scripts. It looks the task up in the [AgentReady Tools](https://agentready-tools.com) catalog, checks each candidate against your constraints (keyless, local, protocol, cost), and returns a short, sourced recommendation. It is not a proxy, an execution platform or a replacement for tools you already have.
+- **Who it is for:** people using Claude Code, Codex, Cursor or Gemini CLI who hit a missing capability mid task, such as a remote browser, PDF tables, a weather or currency lookup, or delegated research.
+- **Cost:** no AgentReady API key and no MCP server to add. Model and downstream provider costs are separate.
 
-**Use the tools you already have. Discover new capabilities only when needed.**
+Install:
 
 ```sh
 npx skills add agentready-tools/agentready-navigator --skill agentready-navigator
 ```
+
+Overview, install options and examples: **https://agentready-tools.com/navigator**
+
+When a route fails, Navigator tags the likely cause with an [AgentReady spec](https://agentready.org) requirement ID (for example `AR-FIND-01` for a blocked page) so failures are comparable across tasks.
 
 Ask your agent a missing-capability task, for example:
 
