@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.6 (unreleased)
+
+- `get-route.mjs --find` aliases: `query-database` now matches hosted Postgres and serverless-database wording; `store-agent-memory` now matches "vector store" and "store embeddings". Offline regression tests cover the phrases that missed in the 0.4.5 dogfood runs. `send-email-api` aliases wait until that task page is live on production.
+
+
 ## 0.4.5 (2026-11-30)
 
 - SKILL.md: if an official vendor skill covers the provider just chosen, return that handoff (publisher, source URL, license only if a LICENSE file exists, and the checked date) and stop. Do not auto-install the skill, and do not copy the vendor's how-to.

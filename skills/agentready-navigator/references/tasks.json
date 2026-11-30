@@ -232,7 +232,11 @@
       "label": "Query structured data",
       "aliases": [
         "database query",
-        "data lookup"
+        "data lookup",
+        "hosted postgres",
+        "postgres database",
+        "serverless database",
+        "hosted database"
       ]
     },
     {
@@ -390,7 +394,9 @@
       "aliases": [
         "vector database",
         "semantic search",
-        "agent memory"
+        "agent memory",
+        "vector store",
+        "store embeddings"
       ]
     },
     {
