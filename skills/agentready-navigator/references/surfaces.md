@@ -7,7 +7,7 @@ Sizes were measured on 2026-11-29 and will drift. All are public GET requests wi
 | Surface | What it gives | Size |
 |---|---|---|
 | `/do/track.json?number=<n>` | Carrier guess and official tracking page | about 2.6 KB |
-| `/do/weather.json?lat=<lat>&lon=<lon>&tz=<zone>` | Current conditions and 3-day forecast (MET Norway) | about 2.3 KB |
+| `/do/weather.json?lat=<lat>&lon=<lon>&tz=<zone>` | Current conditions and a 4-day min/max table (MET Norway); `/do/weather.md` and `/do/weather` are the same action | about 2.3 KB |
 | `/do/currency.json?from=<ISO>&to=<ISO>&amount=<n>` | ECB reference rate conversion | small |
 | `/task/<id>.md` | Task guidance: Start here, Run it, then catalog leads | 5 to 6 KB |
 | `/api/graph?task=<id>&depth=1&limit=10` | Tools listed on one task, as nodes and edges | about 3 KB |
