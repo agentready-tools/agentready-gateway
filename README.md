@@ -1,33 +1,63 @@
 # AgentReady Navigator
 
-**An Agent Skill that finds the right API, MCP server or keyless endpoint for a task your agent cannot do yet.**
+**An open-source Agent Skill that helps coding agents choose the right external service for a task: an API, an MCP server or a keyless endpoint, with the official source to check before using it.**
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Read the Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)](skills/agentready-navigator/SKILL.md)
+[![Status: early, testers wanted](https://img.shields.io/badge/status-early%2C_testers_wanted-orange)](https://github.com/agentready-tools/agentready-navigator/issues/2)
 
-- **What it is:** a `SKILL.md` with two small helper scripts. It looks the task up in the [AgentReady Tools](https://agentready-tools.com) catalog, checks each candidate against your constraints (keyless, local, protocol, cost), and returns a short, sourced recommendation. It is not a proxy, an execution platform or a replacement for tools you already have.
-- **Who it is for:** people using Claude Code, Codex, Cursor or Gemini CLI who hit a missing capability mid task, such as a remote browser, PDF tables, a weather or currency lookup, or delegated research.
-- **Cost:** no AgentReady API key and no MCP server to add. Model and downstream provider costs are separate.
-
-Install:
+Created and maintained by [Moshe Uziel](https://mosheuziel.com) as part of the independent [AgentReady Lab](https://agentready-tools.com/lab).
 
 ```sh
 npx skills add agentready-tools/agentready-navigator --skill agentready-navigator
 ```
 
-Overview, install options and examples: **https://agentready-tools.com/navigator**
+Works with Claude Code, Codex, Cursor and Gemini CLI. Overview and install options: **https://agentready-tools.com/navigator**
+
+## Why it exists
+
+Coding agents are good at writing an integration. They are less reliable at deciding which service to integrate with. Ask for transactional email, a hosted Postgres or LLM tracing and the agent usually picks a vendor from memory, then reads scattered docs to work out the endpoint, auth and free tier.
+
+Navigator starts from the task instead of the vendor. It looks the task up in the [AgentReady Tools](https://agentready-tools.com) catalog, compares candidates across providers against your constraints (keyless, local, protocol, cost), and returns a short answer with the official source. If the chosen vendor publishes its own official skill, Navigator hands off to it and stops. If a tool you already have can do the job, it gets out of the way.
+
+It recommends. It does not sign you up, call a provider, install anything or send telemetry.
+
+## Try it
+
+Ask your agent a question where it has to pick a provider, without naming one:
+
+> Which API should I use to add transactional email to a Node app? Give endpoint, auth and free tier.
+
+This is a real run from our tests (Claude Code, Navigator 0.4.5, empty folder, no sources named in the prompt). The agent loaded Navigator on its own, ran `get-route.mjs --find "transactional email"` and `search.mjs`, read the Resend card from the AgentReady catalog and answered with Resend.
+
+## Where it stands
+
+It is early, and we are genuinely excited about what we are seeing. Here is what we have learned so far, including what does not work yet.
+
+- **Getting agents to reach for it.** With the original skill description, Claude Code loaded Navigator in 0 of 6 test sessions. After we rewrote the description to say "load this before you pick an external API", it loaded in 6 of 6. A small pilot (18 sessions), but a clear signal about how much the description matters.
+- **Real coding work.** In our own development, Claude Code and Antigravity used Navigator (we asked them to start with it) to choose providers for a Postgres database, transactional email and LLM tracing.
+- **Shaped by the agents themselves.** After each run we ask the agent what was missing, wrong or confusing. That feedback drove six releases on 30 November 2026 (0.4.0 to 0.4.5) and the new aliases waiting for 0.4.6.
+- **A lab simulation.** In a controlled simulation (a deterministic path model over 28 tasks, not real agent runs), following Navigator's route took about 57% fewer requests and 53% fewer estimated tokens than starting from `/llms.txt`. Validating that with real agent runs is the next step. Method in [docs/benchmark.md](docs/benchmark.md).
+- **What still needs work.** `--find` sometimes misses a task that does exist, and everything above comes from our own tests. We have no independent users yet. That is where you come in.
+
+## Help us test it
+
+- Try it on a real task and tell us how it went in the [early testers thread](https://github.com/agentready-tools/agentready-navigator/issues/2).
+- Your agent found no tool for something? [Report a missing task](https://github.com/agentready-tools/agentready-navigator/issues/new?template=missing-task.md).
+- Navigator pointed to the wrong place? [Report a wrong route](https://github.com/agentready-tools/agentready-navigator/issues/new?template=wrong-route.md).
+- Want to add a task, an alias or a fix? Read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Install notes
 
 When a route fails, Navigator tags the likely cause with an [AgentReady spec](https://agentready.org) requirement ID (for example `AR-FIND-01` for a blocked page) so failures are comparable across tasks.
 
-Ask your agent a missing-capability task, for example:
+Another example prompt:
 
 > Find a remote browser API that works with existing Playwright code and needs no local browser binaries. Use AgentReady Navigator. Compare native Playwright protocol and CDP, authentication and limitations.
 
 Expected result: a short, evidence-backed comparison, not a provisioned browser or a vendor call. Public discovery endpoints need no AgentReady API key; model, runtime and downstream provider costs are separate. Pricing and limits are not verified here. Check current official documentation before obtaining credentials or executing a task.
 
-This is an early experimental release. Runtime-specific installation and activation still need independent validation. If your agent supports manual skill installation, copy the whole `skills/agentready-navigator` directory according to that agent's documentation. To uninstall, use the installer or runtime's documented removal procedure. To update, follow that same procedure and reinstall; Navigator does not auto-update itself.
-
-[Share your first-use experience](https://github.com/agentready-tools/agentready-navigator/issues/2) · [Browse the task index](https://agentready-tools.com/task.md) · [Read the Skill](skills/agentready-navigator/SKILL.md)
+Runtime-specific installation and activation still need independent validation. If your agent supports manual skill installation, copy the whole `skills/agentready-navigator` directory according to that agent's documentation. To uninstall, use the installer or runtime's documented removal procedure. To update, follow that same procedure and reinstall; Navigator does not auto-update itself.
 
 ## Migration from AgentReady Gateway
 
@@ -162,4 +192,4 @@ Use the [live catalog](https://agentready-tools.com/tools.json) and [open catalo
 
 Report a wrong route, missing capability, unclear access requirement or reproducible failure. See [CONTRIBUTING.md](CONTRIBUTING.md) and [security guidance](SECURITY.md). If Navigator helps your agent find useful tools, consider starring the repository.
 
-MIT license. An independent launch candidate from AgentReady Tools. Not affiliated with Context7, GSD, agentgateway, or the AgentReady.org standard.
+Created and maintained by [Moshe Uziel](https://mosheuziel.com) ([@mosheuzi](https://github.com/mosheuzi)), AgentReady Lab. MIT license. Not affiliated with Context7, GSD, agentgateway, or the AgentReady.org standard.
