@@ -1,6 +1,7 @@
 """Resolve generic task intent to a canonical AgentReady route."""
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -11,6 +12,14 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 ORIGIN = "https://agentready-tools.com"
 INDEX = ORIGIN + "/task.md"
 USER_AGENT = "AgentReadyNavigator/0.3"
+
+def request_user_agent(env=None):
+    env = os.environ if env is None else env
+    if env.get("AGENTREADY_NAVIGATOR_INTERNAL") == "1":
+        return USER_AGENT + " (internal)"
+    return USER_AGENT
+
+
 MAX_BYTES = 1024 * 1024
 ROW = re.compile(r"^- \[([^\]\n]{1,200})\]\(https://agentready-tools\.com/task/([a-z0-9]+(?:-[a-z0-9]+)*)\.md\)(?:\s|$)")
 # Small editorial alias set. Canonical IDs must be present in the current index.
@@ -43,7 +52,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def load_index():
     # Fetch only the fixed public index. No user prompt goes over the network.
-    request = Request(INDEX, headers={"Accept": "text/markdown, text/plain", "User-Agent": USER_AGENT})
+    request = Request(INDEX, headers={"Accept": "text/markdown, text/plain", "User-Agent": request_user_agent()})
     with build_opener(NoRedirect()).open(request, timeout=12) as response:
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:

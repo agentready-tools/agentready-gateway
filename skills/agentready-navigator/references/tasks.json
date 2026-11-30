@@ -1,271 +1,588 @@
 {
   "schema_version": 1,
-  "snapshot_date": "2026-11-28",
+  "snapshot_date": "2026-11-30",
   "source": "https://agentready-tools.com/task.md",
   "status": "snapshot_not_live_verified",
   "tasks": [
     {
       "id": "book-restaurant",
-      "label": "Find or book a restaurant"
+      "label": "Find or book a restaurant",
+      "aliases": [
+        "restaurant reservation",
+        "dinner booking"
+      ]
     },
     {
       "id": "find-local-business",
-      "label": "Find a local business"
+      "label": "Find a local business",
+      "aliases": [
+        "near me",
+        "business hours"
+      ]
     },
     {
       "id": "check-weather",
       "label": "Check the weather",
-      "keyless_action": "https://agentready-tools.com/do/weather.json?lat=<lat>&lon=<lon>&tz=<IANA zone>"
+      "keyless_action": "https://agentready-tools.com/do/weather.json?lat=<lat>&lon=<lon>&tz=<IANA zone>",
+      "aliases": [
+        "weather forecast",
+        "temperature"
+      ]
     },
     {
       "id": "convert-currency",
       "label": "Convert currency",
-      "keyless_action": "https://agentready-tools.com/do/currency.json?from=<ISO>&to=<ISO>&amount=<n>"
+      "keyless_action": "https://agentready-tools.com/do/currency.json?from=<ISO>&to=<ISO>&amount=<n>",
+      "aliases": [
+        "exchange rate",
+        "currency conversion"
+      ]
     },
     {
       "id": "track-parcel",
       "label": "Track a parcel",
-      "keyless_action": "https://agentready-tools.com/do/track.json?number=<tracking number>"
+      "keyless_action": "https://agentready-tools.com/do/track.json?number=<tracking number>",
+      "aliases": [
+        "track package",
+        "shipment status"
+      ]
     },
     {
       "id": "compare-products",
-      "label": "Compare products"
+      "label": "Compare products",
+      "aliases": [
+        "product comparison",
+        "shop for"
+      ]
     },
     {
       "id": "find-job",
-      "label": "Find a job"
+      "label": "Find a job",
+      "aliases": [
+        "job search",
+        "open roles"
+      ]
     },
     {
       "id": "plan-trip",
-      "label": "Plan a trip"
+      "label": "Plan a trip",
+      "aliases": [
+        "travel itinerary",
+        "trip options"
+      ]
     },
     {
       "id": "find-flight",
-      "label": "Find a flight"
+      "label": "Find a flight",
+      "aliases": [
+        "flight search",
+        "airfare"
+      ]
     },
     {
       "id": "find-hotel",
-      "label": "Find accommodation"
+      "label": "Find accommodation",
+      "aliases": [
+        "hotel search",
+        "places to stay"
+      ]
     },
     {
       "id": "find-news",
-      "label": "Find current news"
+      "label": "Find current news",
+      "aliases": [
+        "latest news",
+        "current events"
+      ]
     },
     {
       "id": "search-web",
-      "label": "Search the web"
+      "label": "Search the web",
+      "aliases": [
+        "web search",
+        "find a website"
+      ]
     },
     {
       "id": "summarize-webpage",
-      "label": "Summarize a webpage"
+      "label": "Summarize a webpage",
+      "aliases": [
+        "read a page",
+        "web page summary"
+      ]
     },
     {
       "id": "extract-pdf-text",
-      "label": "Extract text from a document"
+      "label": "Extract text from a document",
+      "aliases": [
+        "read PDF",
+        "document extraction"
+      ]
     },
     {
       "id": "extract-invoice-fields",
-      "label": "Extract fields from an invoice"
+      "label": "Extract fields from an invoice",
+      "aliases": [
+        "invoice OCR",
+        "read receipt"
+      ]
     },
     {
       "id": "translate-text",
-      "label": "Translate text"
+      "label": "Translate text",
+      "aliases": [
+        "language translation",
+        "translate a document"
+      ]
     },
     {
       "id": "transcribe-audio",
-      "label": "Transcribe audio"
+      "label": "Transcribe audio",
+      "aliases": [
+        "speech to text",
+        "audio transcription"
+      ]
+    },
+    {
+      "id": "generate-speech",
+      "label": "Generate speech from text",
+      "aliases": [
+        "text to speech",
+        "ai voiceover",
+        "convert text to audio",
+        "tts"
+      ]
     },
     {
       "id": "summarize-video",
-      "label": "Summarize a video"
+      "label": "Summarize a video",
+      "aliases": [
+        "video summary",
+        "video transcript"
+      ]
     },
     {
       "id": "find-research-paper",
-      "label": "Find a research paper"
+      "label": "Find a research paper",
+      "aliases": [
+        "academic search",
+        "paper search"
+      ]
+    },
+    {
+      "id": "synthesize-research",
+      "label": "Synthesize research with cited sources",
+      "aliases": [
+        "research synthesis",
+        "literature review",
+        "summarize papers",
+        "compare studies"
+      ]
     },
     {
       "id": "find-company-info",
-      "label": "Find company information"
+      "label": "Find company information",
+      "aliases": [
+        "company lookup",
+        "business research"
+      ]
     },
     {
       "id": "check-calendar-availability",
-      "label": "Check calendar availability"
+      "label": "Check calendar availability",
+      "aliases": [
+        "find a meeting time",
+        "calendar availability"
+      ]
     },
     {
       "id": "schedule-meeting",
-      "label": "Schedule a meeting"
+      "label": "Schedule a meeting",
+      "aliases": [
+        "book a meeting",
+        "create calendar event"
+      ]
     },
     {
       "id": "draft-email",
-      "label": "Draft an email"
+      "label": "Draft an email",
+      "aliases": [
+        "write an email",
+        "compose message"
+      ]
     },
     {
       "id": "manage-crm-contact",
-      "label": "Find or update a CRM contact"
+      "label": "Find or update a CRM contact",
+      "aliases": [
+        "CRM lookup",
+        "update contact"
+      ]
     },
     {
       "id": "analyze-website-traffic",
-      "label": "Analyze website traffic"
+      "label": "Analyze website traffic",
+      "aliases": [
+        "web analytics",
+        "traffic report"
+      ]
     },
     {
       "id": "query-database",
-      "label": "Query structured data"
+      "label": "Query structured data",
+      "aliases": [
+        "database query",
+        "data lookup"
+      ]
     },
     {
       "id": "run-code",
-      "label": "Run a code snippet"
+      "label": "Run a code snippet",
+      "aliases": [
+        "execute code",
+        "run script"
+      ]
     },
     {
       "id": "deploy-website",
-      "label": "Deploy a website"
+      "label": "Deploy a website",
+      "aliases": [
+        "publish site",
+        "web deployment"
+      ]
     },
     {
       "id": "check-service-status",
-      "label": "Check service status"
+      "label": "Check service status",
+      "aliases": [
+        "status page",
+        "service outage"
+      ]
     },
     {
       "id": "search-code",
-      "label": "Search a code repository"
+      "label": "Search a code repository",
+      "aliases": [
+        "code search",
+        "find function"
+      ]
     },
     {
       "id": "create-image",
-      "label": "Generate an image"
+      "label": "Generate an image",
+      "aliases": [
+        "image generation",
+        "make an illustration"
+      ]
     },
     {
       "id": "find-map-route",
-      "label": "Find a route"
+      "label": "Find a route",
+      "aliases": [
+        "directions",
+        "route planning"
+      ]
     },
     {
       "id": "look-up-legal-information",
-      "label": "Find legal or government information"
+      "label": "Find legal or government information",
+      "aliases": [
+        "regulation lookup",
+        "government information"
+      ]
     },
     {
       "id": "look-up-health-information",
-      "label": "Find health information"
+      "label": "Find health information",
+      "aliases": [
+        "medical information search",
+        "health research"
+      ]
     },
     {
       "id": "check-flight-status",
-      "label": "Check flight status"
+      "label": "Check flight status",
+      "aliases": [
+        "flight tracking",
+        "arrival status"
+      ]
     },
     {
       "id": "track-flight-price",
-      "label": "Track a flight price"
+      "label": "Track a flight price",
+      "aliases": [
+        "flight price alert",
+        "fare tracking",
+        "airfare tracker"
+      ]
     },
     {
       "id": "check-visa-requirements",
-      "label": "Check visa requirements"
+      "label": "Check visa requirements",
+      "aliases": [
+        "visa requirements",
+        "entry requirements",
+        "do I need a visa"
+      ]
     },
     {
       "id": "find-airport-transfer-or-car-rental",
-      "label": "Find an airport transfer or rental car"
+      "label": "Find an airport transfer or rental car",
+      "aliases": [
+        "airport transfer",
+        "car rental",
+        "rental car"
+      ]
     },
     {
       "id": "manage-identity-access",
-      "label": "Check identity or access settings"
+      "label": "Check identity or access settings",
+      "aliases": [
+        "authentication setup",
+        "access policy"
+      ]
     },
     {
       "id": "find-design-assets",
-      "label": "Find design assets or references"
+      "label": "Find design assets or references",
+      "aliases": [
+        "design inspiration",
+        "UI assets"
+      ]
     },
     {
       "id": "search-social-posts",
-      "label": "Search public social posts"
+      "label": "Search public social posts",
+      "aliases": [
+        "social media search",
+        "public posts"
+      ]
     },
     {
       "id": "find-crypto-data",
-      "label": "Find crypto or on-chain data"
+      "label": "Find crypto or on-chain data",
+      "aliases": [
+        "token data",
+        "blockchain lookup"
+      ]
     },
     {
       "id": "browse-website",
-      "label": "Browse and act on a website"
+      "label": "Browse and act on a website",
+      "aliases": [
+        "browser automation",
+        "fill a web form",
+        "headless browser"
+      ]
     },
     {
       "id": "call-llm",
-      "label": "Call or route an LLM"
+      "label": "Call or route an LLM",
+      "aliases": [
+        "llm api",
+        "ai gateway",
+        "model routing"
+      ]
     },
     {
       "id": "store-agent-memory",
-      "label": "Store and search agent memory"
+      "label": "Store and search agent memory",
+      "aliases": [
+        "vector database",
+        "semantic search",
+        "agent memory"
+      ]
     },
     {
       "id": "accept-payment",
-      "label": "Accept or make a payment"
+      "label": "Accept or make a payment",
+      "aliases": [
+        "payment api",
+        "agent checkout",
+        "payment link"
+      ]
     },
     {
       "id": "read-bank-data",
-      "label": "Read bank or accounting data"
+      "label": "Read bank or accounting data",
+      "aliases": [
+        "open banking",
+        "accounting api",
+        "bank transactions"
+      ]
     },
     {
       "id": "find-sales-leads",
-      "label": "Find sales leads"
+      "label": "Find sales leads",
+      "aliases": [
+        "lead generation",
+        "prospect list",
+        "contact finder"
+      ]
     },
     {
       "id": "check-brokerage-account",
-      "label": "Check a brokerage account or place a trade"
+      "label": "Check a brokerage account or place a trade",
+      "aliases": [
+        "brokerage api",
+        "stock trading api",
+        "portfolio positions"
+      ]
     },
     {
       "id": "research-startups",
-      "label": "Research startups and investors"
+      "label": "Research startups and investors",
+      "aliases": [
+        "startup funding",
+        "investor lookup",
+        "venture capital data"
+      ]
     },
     {
       "id": "look-up-property",
-      "label": "Look up property data"
+      "label": "Look up property data",
+      "aliases": [
+        "real estate data",
+        "property records",
+        "home value"
+      ]
     },
     {
       "id": "build-mobile-app",
-      "label": "Build and ship a mobile app"
+      "label": "Build and ship a mobile app",
+      "aliases": [
+        "mobile app build",
+        "app store release",
+        "mobile ci"
+      ]
     },
     {
       "id": "manage-team-workspace",
-      "label": "Manage team docs and tasks"
+      "label": "Manage team docs and tasks",
+      "aliases": [
+        "project management",
+        "team wiki",
+        "issue tracker"
+      ]
     },
     {
       "id": "run-marketing-campaign",
-      "label": "Run or report on a marketing campaign"
+      "label": "Run or report on a marketing campaign",
+      "aliases": [
+        "email marketing",
+        "ad campaign report",
+        "newsletter",
+        "ads performance"
+      ]
     },
     {
       "id": "delegate-to-agent",
-      "label": "Delegate a task to another agent"
+      "label": "Delegate a task to another agent",
+      "aliases": [
+        "call another agent",
+        "agent to agent",
+        "A2A",
+        "hand off a task"
+      ]
     },
     {
       "id": "look-up-employee-info",
-      "label": "Look up employee or HR data"
+      "label": "Look up employee or HR data",
+      "aliases": [
+        "hr api",
+        "employee directory",
+        "time off balance",
+        "hris"
+      ]
     },
     {
       "id": "handle-support-ticket",
-      "label": "Look up or answer a support ticket"
+      "label": "Look up or answer a support ticket",
+      "aliases": [
+        "support ticket",
+        "help desk",
+        "customer conversation",
+        "customer support"
+      ]
     },
     {
       "id": "look-up-a-fact",
-      "label": "Look up a fact or compute an answer"
+      "label": "Look up a fact or compute an answer",
+      "aliases": [
+        "compute an answer",
+        "fact lookup",
+        "math question",
+        "unit conversion"
+      ]
     },
     {
       "id": "find-emails",
-      "label": "Find emails"
+      "label": "Find emails",
+      "aliases": [
+        "find gmail messages",
+        "search emails"
+      ]
     },
     {
       "id": "retrieve-drive-document",
-      "label": "Find a Drive document"
+      "label": "Find a Drive document",
+      "aliases": [
+        "find google drive file",
+        "retrieve drive document"
+      ]
     },
     {
       "id": "edit-google-doc",
-      "label": "Read or edit a Google Doc"
+      "label": "Read or edit a Google Doc",
+      "aliases": [
+        "edit google doc",
+        "draft google document"
+      ]
     },
     {
       "id": "update-google-sheet",
-      "label": "Read or update a Google Sheet"
+      "label": "Read or update a Google Sheet",
+      "aliases": [
+        "update google sheet",
+        "analyze spreadsheet"
+      ]
     },
     {
       "id": "build-an-app",
-      "label": "Build an app"
+      "label": "Build an app",
+      "aliases": [
+        "Claude desktop app",
+        "install an artifact",
+        "application"
+      ]
     },
     {
       "id": "discover-mobile-apps",
-      "label": "Discover or rank mobile apps"
+      "label": "Discover or rank mobile apps",
+      "aliases": [
+        "app store search",
+        "mobile app rankings"
+      ]
     },
     {
       "id": "automate-a-workflow",
-      "label": "Automate a workflow"
+      "label": "Automate a workflow",
+      "aliases": [
+        "workflow automation",
+        "automate apps"
+      ]
+    },
+    {
+      "id": "track-issues",
+      "label": "Track issues and projects",
+      "aliases": [
+        "issue tracking",
+        "bug tracking",
+        "project management tool",
+        "jira",
+        "linear",
+        "create a ticket"
+      ]
     }
   ],
   "keyless_actions_source": "https://agentready-tools.com/do.md"

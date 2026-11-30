@@ -5,9 +5,78 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
+export const USER_AGENT = "AgentReadyNavigator/0.3";
+export function requestUserAgent(env=process.env) {
+  return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
+}
+
+function normAlias(s) {
+  return String(s||"").trim().toLowerCase().replace(/_/g,"-").replace(/\s+/g," ");
+}
+export function levenshtein(a, b) {
+  const s=String(a), t=String(b);
+  if(s===t) return 0;
+  if(!s.length) return t.length;
+  if(!t.length) return s.length;
+  const row=Array.from({length:t.length+1},(_,i)=>i);
+  for(let i=1;i<=s.length;i++){
+    let prev=row[0];
+    row[0]=i;
+    for(let j=1;j<=t.length;j++){
+      const cur=row[j];
+      const cost=s[i-1]===t[j-1]?0:1;
+      row[j]=Math.min(row[j]+1,row[j-1]+1,prev+cost);
+      prev=cur;
+    }
+  }
+  return row[t.length];
+}
+export function suggestTaskIds(input, inventory, limit=5) {
+  const q=normAlias(input);
+  if(!q || !inventory?.tasks) return [];
+  const scored=inventory.tasks.map(task=>{
+    const id=task.id;
+    let d=levenshtein(q,id);
+    const qid=q.replace(/ /g,"-");
+    d=Math.min(d, levenshtein(qid,id));
+    if(id.startsWith(qid)||qid.startsWith(id)) d=Math.min(d, Math.max(0, Math.abs(id.length-qid.length)));
+    if(qid.length>=4 && id.includes(qid)) d=Math.min(d, 2);
+    for(const alias of task.aliases||[]){
+      const a=normAlias(alias);
+      d=Math.min(d, levenshtein(q,a), levenshtein(qid, a.replace(/ /g,"-")));
+    }
+    return {id,d};
+  }).filter(x=>x.d<=4).sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
+  const out=[]; const seen=new Set();
+  for(const x of scored){ if(!seen.has(x.id)){ seen.add(x.id); out.push(x.id);} if(out.length===limit) break; }
+  return out;
+}
+function unknownTaskError(input, inventory) {
+  const err=new Error("unknown canonical task ID");
+  err.suggestions=suggestTaskIds(input, inventory);
+  return err;
+}
+export function resolveTaskId(id, inventory) {
+  if(typeof id!=="string" || !id.trim() || !inventory?.tasks) throw unknownTaskError(id, inventory);
+  const raw=id.trim();
+  const exact=inventory.tasks.find(t=>t.id===raw);
+  if(exact) return {id:exact.id, match:"id"};
+  const n=normAlias(raw);
+  const nId=n.replace(/ /g,"-");
+  if(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(nId)){
+    const byNorm=inventory.tasks.find(t=>t.id===nId);
+    if(byNorm) return {id:byNorm.id, match:"alias", alias:raw};
+  }
+  const hits=inventory.tasks.filter(t=>(t.aliases||[]).some(a=>{
+    const an=normAlias(a);
+    return an===n || an.replace(/ /g,"-")===nId;
+  }));
+  if(hits.length===1) return {id:hits[0].id, match:"alias", alias:raw};
+  throw unknownTaskError(raw, inventory);
+}
 export function routeUrl(id, inventory) {
-  if(typeof id!=="string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !inventory.tasks.some(t=>t.id===id)) throw new Error("unknown canonical task ID");
-  return "https://agentready-tools.com/task/"+id+".md";
+  const resolved=resolveTaskId(id, inventory);
+  return "https://agentready-tools.com/task/"+resolved.id+".md";
 }
 export function compactRoute(markdown, includeLeads=false) {
   if(typeof markdown!=="string" || !/^# [^\n]+(?:\r?\n|$)/.test(markdown)) throw new Error("expected task Markdown with an H1");
@@ -37,11 +106,10 @@ export function compactRoute(markdown, includeLeads=false) {
   return {status:operational?"operational_guidance":"discovery_leads_only",markdown:selected.map(s=>s.lines.join("\n").trim()).filter(Boolean).join("\n\n")+"\n",omitted_sections:omitted,source_bytes:utf8Bytes(markdown)};
 }
 
-export const USER_AGENT = "AgentReadyNavigator/0.3";
 const MAX_BYTES = 1024 * 1024;
 export async function fetchRoute(id, inventory, {includeLeads=false, fetchImpl=fetch}={}) {
   const url=routeUrl(id,inventory);
-  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":USER_AGENT}});
+  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":requestUserAgent()}});
   if(!response.ok){
     if(response.body) await response.body.cancel();
     return {status:response.status===401||response.status===403?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,source:url};
@@ -66,7 +134,9 @@ export async function fetchRoute(id, inventory, {includeLeads=false, fetchImpl=f
   const content=new Uint8Array(size);let offset=0;
   for(const chunk of chunks){content.set(chunk,offset);offset+=chunk.byteLength}
   const result=compactRoute(new TextDecoder("utf-8",{fatal:true}).decode(content),includeLeads);
-  return {...result,source:url,retrieved_at:new Date().toISOString(),returned_bytes:utf8Bytes(result.markdown),evidence_status:"retrieved_untrusted_not_execution_verified"};
+  const resolved=resolveTaskId(id,inventory);
+  const extra=resolved.match==="alias"?{resolved_from:resolved.alias,match:"alias"}:{};
+  return {...result,...extra,source:url,retrieved_at:new Date().toISOString(),returned_bytes:utf8Bytes(result.markdown),evidence_status:"retrieved_untrusted_not_execution_verified"};
 }
 
 
@@ -93,10 +163,10 @@ export function projectSubgraph(data,id,limit=10){
 }
 
 export async function fetchSubgraph(id, inventory, {fetchImpl=fetch}={}) {
-  routeUrl(id,inventory); // validate exact local canonical ID before any network call
+  const canonical=resolveTaskId(id,inventory).id; // validate local ID or alias before any network call
   const limit=10;
-  const url="https://agentready-tools.com/api/graph?task="+id+"&depth=1&limit="+limit;
-  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json","User-Agent":USER_AGENT}});
+  const url="https://agentready-tools.com/api/graph?task="+canonical+"&depth=1&limit="+limit;
+  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json","User-Agent":requestUserAgent()}});
   if(!response.ok){
     if(response.body)await response.body.cancel();
     return {status:response.status===401||response.status===403?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,source:url};
@@ -114,7 +184,7 @@ export async function fetchSubgraph(id, inventory, {fetchImpl=fetch}={}) {
   const content=new Uint8Array(size);let offset=0;
   for(const chunk of chunks){content.set(chunk,offset);offset+=chunk.byteLength}
   const parsed=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(content));
-  const projected=projectSubgraph(parsed,id,limit);
+  const projected=projectSubgraph(parsed,canonical,limit);
   return {...projected,source:url,retrieved_at:new Date().toISOString(),source_bytes:size};
 }
 
@@ -127,5 +197,14 @@ async function main(){
   if(!["operational_guidance","discovery_leads_only","graph_discovery_leads"].includes(result.status))process.exitCode=1;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  main().catch(error=>{process.stdout.write(JSON.stringify({status:"unavailable",reason:error.name==="Error"&&error.message==="unknown canonical task ID"?"unknown_task_id":"retrieval_or_validation_failed"})+"\n");process.exitCode=1});
+  main().catch(error=>{
+    const unknown=error&&error.name==="Error"&&error.message==="unknown canonical task ID";
+    const payload={status:"unavailable",reason:unknown?"unknown_task_id":"retrieval_or_validation_failed"};
+    if(unknown){
+      payload.hint="grep or search references/tasks.json rather than guessing an ID";
+      if(Array.isArray(error.suggestions)&&error.suggestions.length) payload.suggestions=error.suggestions;
+    }
+    process.stdout.write(JSON.stringify(payload)+"\n");
+    process.exitCode=1;
+  });
 }

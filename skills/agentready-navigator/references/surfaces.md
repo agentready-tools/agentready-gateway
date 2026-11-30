@@ -31,8 +31,8 @@ Endpoint `https://agentready-tools.com/mcp` (Streamable HTTP, no auth). Tools: `
 
 ## Helpers in this skill
 
-- `scripts/get-route.mjs <task-id> [--include-leads | --graph]` fetches one task page and drops the long catalog lists when operational guidance exists, or fetches the bounded task subgraph. It only accepts IDs from `tasks.json`.
+- `scripts/get-route.mjs <task-id> [--include-leads | --graph]` fetches one task page and drops the long catalog lists when operational guidance exists, or fetches the bounded task subgraph. It accepts a canonical ID or an alias from `tasks.json`. On a miss it suggests the nearest IDs; grep or search `tasks.json` rather than guessing.
 - `scripts/search.mjs <words> [--mcp] [--free-tier] [--limit 1-5]` calls `/api/search` and returns compact rows. It refuses input that looks like private data (emails, URLs, long numbers, tokens).
 - Optional Python CLI from a clone: `python3 -m agentready_navigator discover "<generic intent>"`. It reads explicit negation and a few hard constraints (local only, no key, free, MCP), checks the bundled decision cards against them, and points at one next URL. It is a keyword tool, not a semantic classifier, so apply the validation rules to whatever it returns.
 
-All helpers send `User-Agent: AgentReadyNavigator/0.3`, cap responses at 1 MB, refuse redirects and time out after 12 seconds.
+All helpers send `User-Agent: AgentReadyNavigator/0.3` by default, cap responses at 1 MB, refuse redirects and time out after 12 seconds. If `AGENTREADY_NAVIGATOR_INTERNAL=1` is set (our dogfood and harness runs only), they append ` (internal)` to that User-Agent. Real user installs leave the env var unset, so the User-Agent stays `AgentReadyNavigator/0.3`.
