@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 (2026-11-30)
+
+- Failure tagging: `references/validation.md` maps observed failures and route gaps to AgentReady spec v2.0.1 requirement IDs (`AR-FIND-01` blocked or challenged, `AR-READ-01` JavaScript-only content, `AR-READ-02` soft 404, `AR-READ-11` pricing not readable, `AR-ACT-01` agent-unusable auth, `AR-ACT-02` no API description, `AR-ACT-10` no MCP server or CLI). SKILL.md asks for the tag next to the route state. A 429 with `Retry-After` is not tagged.
+- `get-route.mjs` adds `ar_id: "AR-FIND-01"` to its result on a 401 or 403.
+- README opening rewritten: what it is, who it is for, the install one-liner and https://agentready-tools.com/navigator on the first screen.
+
 ## 0.4.2 (2026-11-30)
 
 - SKILL.md now inlines the validation labels (Fits, Uncertain, Excluded, and after acting: documented route, attempted, verified, partial, or failed) so a first lookup does not need a second read of `references/validation.md`.

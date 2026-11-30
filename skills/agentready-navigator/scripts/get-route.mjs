@@ -196,7 +196,8 @@ export async function fetchRoute(id, inventory, {includeLeads=false, fetchImpl=f
   const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":requestUserAgent()}});
   if(!response.ok){
     if(response.body) await response.body.cancel();
-    return {status:response.status===401||response.status===403?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,source:url};
+    const denied=response.status===401||response.status===403;
+    return {status:denied?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,...(denied?{ar_id:"AR-FIND-01"}:{}),source:url};
   }
   const type=(response.headers.get("content-type")||"").toLowerCase();
   if(!/^text\/(markdown|plain)(;|$)/.test(type)){
@@ -253,7 +254,8 @@ export async function fetchSubgraph(id, inventory, {fetchImpl=fetch}={}) {
   const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json","User-Agent":requestUserAgent()}});
   if(!response.ok){
     if(response.body)await response.body.cancel();
-    return {status:response.status===401||response.status===403?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,source:url};
+    const denied=response.status===401||response.status===403;
+    return {status:denied?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,...(denied?{ar_id:"AR-FIND-01"}:{}),source:url};
   }
   if(!/^application\/json(;|$)/i.test(response.headers.get("content-type")||"")||!response.body){
     if(response.body)await response.body.cancel();

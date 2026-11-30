@@ -172,6 +172,7 @@ test("fetchRoute maps access denial, rate limits, redirects and bad types", asyn
     });
     assert.equal(result.status, expected, "status " + status);
     assert.equal(result.http_status, status);
+    assert.equal(result.ar_id, expected === "access_denied" ? "AR-FIND-01" : undefined);
   }
   const badType = await fetchRoute(knownId, inventory, {
     fetchImpl: async () => okMarkdownResponse(markdownPage(), { type: "text/html" }),
@@ -216,6 +217,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async () => new Response("{}", { status: 403, headers: { "content-type": "application/json" } }),
   });
   assert.equal(denied.status, "access_denied");
+  assert.equal(denied.ar_id, "AR-FIND-01");
 
   const redirected = await fetchSubgraph(knownId, inventory, {
     fetchImpl: async () => new Response("", { status: 302, headers: { location: "https://evil.example" } }),

@@ -6,7 +6,7 @@ license: MIT
 compatibility: Needs public web access for live lookups. Bundled task list and decision cards work offline. Optional helpers need Node.js 18+; nothing needs an AgentReady key or account.
 metadata:
   author: AgentReady Tools
-  version: "0.4.2"
+  version: "0.4.3"
 ---
 
 # AgentReady Navigator
@@ -42,7 +42,7 @@ If Node.js is already available, two helpers cut the bytes you read: `node <skil
 
 ## 3. Validate, then answer in this shape
 
-Check each candidate against every hard requirement. Label it **Fits** (evidence supports every hard requirement), **Uncertain** (a required fact is unknown: verify it or report it as unverified), or **Excluded** (a documented fact conflicts with a hard requirement: do not recommend it). After you use a route, say which of these it is: documented route, attempted, verified, partial, or failed. If it failed, try the next eligible candidate instead of looping on the same one. More rules are in [references/validation.md](references/validation.md); worked examples with hop counts are in [references/examples.md](references/examples.md).
+Check each candidate against every hard requirement. Label it **Fits** (evidence supports every hard requirement), **Uncertain** (a required fact is unknown: verify it or report it as unverified), or **Excluded** (a documented fact conflicts with a hard requirement: do not recommend it). After you use a route, say which of these it is: documented route, attempted, verified, partial, or failed. If it failed, try the next eligible candidate instead of looping on the same one. When a vendor route fails or a page lacks what the task needs, add the matching AgentReady spec ID from [validation.md](references/validation.md#tag-failures-with-agentready-spec-ids) (for example `blocked: AR-FIND-01`), or none if nothing maps. More rules are in [references/validation.md](references/validation.md); worked examples with hop counts are in [references/examples.md](references/examples.md).
 
 ```
 Pick: <tool> (<agentready_url>)

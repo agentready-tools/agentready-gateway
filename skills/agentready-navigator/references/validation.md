@@ -33,3 +33,19 @@ Read "no X", "without X" and "X not needed" as constraints. "Extract PDF text, n
 ## After you act
 
 Use the chosen route only within existing authorization. Check the result against the original outcome and constraints, and say which of these it is: documented route, attempted, verified, partial, or failed. If it failed, try the next eligible candidate instead of looping on the same one.
+
+## Tag failures with AgentReady spec IDs
+
+When a route fails or a page does not have what the task needs, name the likely cause with an identifier from the AgentReady spec (https://agentready.org, v2.0.1). It makes failures comparable across tasks. Tag only what you observed; when nothing below fits, write `AR: none`. A tag is an observation about one attempt, not a verdict on the site.
+
+| What you observed | Tag |
+|---|---|
+| 401 or 403 on public content, a bot challenge page, or robots.txt disallows the page for agents | `AR-FIND-01` |
+| The answer appears only after JavaScript runs; the fetched HTML is an empty shell | `AR-READ-01` |
+| A missing page returned 200 (soft 404), or a challenge page came back instead of a 429 | `AR-READ-02` |
+| Pricing, plans or limits only as an image, calculator or sales form | `AR-READ-11` |
+| No machine-readable API description where an API exists | `AR-ACT-02` |
+| Authentication an agent cannot complete (no self-serve key, no OAuth metadata) | `AR-ACT-01` |
+| The product should be acted on, but has neither an MCP server nor a CLI | `AR-ACT-10` |
+
+A 429 with `Retry-After` is correct throttling in the spec, not a failure: stop and report it untagged. Write the tag next to the route state, for example `failed (AR-FIND-01): 403 on the pricing page`. The helper `get-route.mjs` adds `ar_id` to its own result when AgentReady itself answers 401 or 403.
