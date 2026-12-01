@@ -39,7 +39,7 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
   const ok = async (url, init) => { seen = init; return new Response(JSON.stringify({ count: 1, tools: [{ slug: "steel", name: "Steel" }] }), { headers: { "content-type": "application/json" } }); };
   const r = await fetchSearch("hosted browser", {}, ok);
   assert.equal(seen.headers["User-Agent"], USER_AGENT);
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.9");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.10");
   assert.equal(seen.redirect, "manual");
   assert.equal(r.status, "search_leads");
   const denied = await fetchSearch("hosted browser", {}, async () => new Response("no", { status: 429 }));
@@ -47,9 +47,9 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.9");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.10");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.9 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.10 (internal)");
 });
 
 test("fetchSearch --mcp adds a local or no-MCP first-path note", async () => {
@@ -214,4 +214,55 @@ test("fetchSearch --free-tier falls back to call-llm Start here when the catalog
   assert.match(result.note, /Start here/);
   assert.ok(urls.some((u) => u.includes("free_tier=true")));
   assert.ok(urls.some((u) => u.endsWith("/task/call-llm.md")));
+});
+
+const BANK_START_HERE = `# How an agent can read bank or accounting data
+
+Also asked as: open banking, accounting api, bank transactions.
+
+## Start here
+
+1. **[Example bank connector](https://agentready-tools.com/tools/example-bank-connector)** (Free tier with an API key): Fixture only, not a live catalog listing.
+
+2. **[Example accounting API](https://agentready-tools.com/tools/example-accounting-api)** (Free plan with an API key): Fixture only, not a live catalog listing.
+
+3. **[Example paid ledger](https://agentready-tools.com/tools/example-paid-ledger)** (API key; free tier not checked): Fixture only.
+
+## Run it
+
+Ignored.
+`;
+
+test("parseStartHereTools keeps free bank fixtures and skips free tier not checked", () => {
+  const freeOnly = parseStartHereTools(BANK_START_HERE, { freeOnly: true });
+  assert.deepEqual(freeOnly.map((row) => row.slug), [
+    "example-bank-connector",
+    "example-accounting-api",
+  ]);
+  assert.ok(!freeOnly.some((row) => row.slug === "example-paid-ledger"));
+});
+
+test("fetchSearch --free-tier falls back to read-bank-data Start here when the catalog is empty", async () => {
+  const urls = [];
+  const fetchImpl = async (url) => {
+    urls.push(String(url));
+    if (String(url).includes("/api/search")) {
+      return new Response(JSON.stringify({ count: 0, tools: [] }), { headers: { "content-type": "application/json" } });
+    }
+    if (String(url).includes("/task/read-bank-data.md")) {
+      return new Response(BANK_START_HERE, { status: 200, headers: { "content-type": "text/markdown" } });
+    }
+    throw new Error("unexpected url " + url);
+  };
+  const result = await fetchSearch("bank accounting api", { freeTier: true, limit: 3, inventory }, fetchImpl);
+  assert.equal(result.status, "search_leads");
+  assert.equal(result.start_here_task, "read-bank-data");
+  assert.deepEqual(result.tools.map((row) => row.slug), [
+    "example-bank-connector",
+    "example-accounting-api",
+  ]);
+  assert.ok(result.tools.every((row) => row.start_here === true));
+  assert.match(result.note, /Start here/);
+  assert.ok(urls.some((u) => u.includes("free_tier=true")));
+  assert.ok(urls.some((u) => u.endsWith("/task/read-bank-data.md")));
 });

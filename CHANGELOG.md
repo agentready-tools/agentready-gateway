@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.10 (2026-12-01)
+
+- `search.mjs --free-tier` uses the same Start here fallback for a "bank accounting api" query, which maps to `read-bank-data`. A regression test covers the path. The live task page still has no Start here block: the catalog has no verified access facts for a bank-connection tool and an accounting tool, so none was added.
+- `--find` aliases for "bank accounting api" and "bank accounting" (`read-bank-data`).
+- User-Agent is now `AgentReadyNavigator/0.4.10`.
+
+
+
 ## 0.4.9 (2026-12-01)
 
 - `search.mjs --free-tier` still filters the catalog to tools with a noted free plan. When the query maps to a task, it also fetches that task page and lists official free, no-key or self-hosted Start here sources first, including off-catalog official links. This covers a health query that ranked a paid literature assistant first, and an "llm gateway" query that returned no catalog hits.
