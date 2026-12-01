@@ -293,7 +293,9 @@
         "traffic report",
         "traffic funnel",
         "conversion funnel",
-        "funnel and conversion"
+        "funnel and conversion",
+        "product usage",
+        "product analytics"
       ]
     },
     {
@@ -469,7 +471,9 @@
       "label": "Find design assets or references",
       "aliases": [
         "design inspiration",
-        "UI assets"
+        "UI assets",
+        "design asset",
+        "design assets"
       ]
     },
     {
@@ -485,7 +489,11 @@
       "label": "Find crypto or on-chain data",
       "aliases": [
         "token data",
-        "blockchain lookup"
+        "blockchain lookup",
+        "crypto prices",
+        "crypto price",
+        "onchain data",
+        "on-chain data"
       ]
     },
     {
@@ -576,7 +584,10 @@
       "aliases": [
         "startup funding",
         "investor lookup",
-        "venture capital data"
+        "venture capital data",
+        "venture investment",
+        "venture investing",
+        "venture research"
       ]
     },
     {

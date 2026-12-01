@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-export const USER_AGENT = "AgentReadyNavigator/0.4.10";
+export const USER_AGENT = "AgentReadyNavigator/0.4.11";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -103,6 +103,30 @@ export function parseStartHereTools(markdown, { freeOnly = false } = {}) {
   return rows;
 }
 
+// Tools a task page lists under "APIs and MCP servers in the catalog".
+// Used only to explain an empty --free-tier result, never as free-tier proof.
+export function parseTaskCatalogTools(markdown, max = 5) {
+  if (typeof markdown !== "string") return [];
+  const normalized = markdown.replace(/\r\n/g, "\n");
+  const start = normalized.search(/^## APIs and MCP servers in the catalog\s*$/m);
+  if (start < 0) return [];
+  const rest = normalized.slice(start + 1);
+  const next = rest.search(/^## /m);
+  const section = next >= 0 ? rest.slice(0, next) : rest;
+  const rows = [];
+  for (const line of section.split("\n")) {
+    const m = line.match(/^- \[([^\]]+)\]\(https:\/\/agentready-tools\.com\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?\)/);
+    if (!m) continue;
+    rows.push({ slug: m[2], name: m[1].slice(0, 120), details: "https://agentready-tools.com/tools/" + m[2] + ".md" });
+    if (rows.length >= max) break;
+  }
+  return rows;
+}
+
+export function noFreeTierNote(taskId, candidates) {
+  return "No catalog tool for this query states a free plan, and the matching task page (" + taskId + ") has no Start here block with a free, no-key or self-hosted source. Nothing here qualifies as free. Check each vendor's pricing page; the task's catalog tools are listed in task_candidates without a free-tier claim.";
+}
+
 export function mergeStartHere(searchOut, startHere, { limit = 3, taskId } = {}) {
   if (!startHere.length) return searchOut;
   const catalog = Array.isArray(searchOut.tools) ? searchOut.tools : [];
@@ -156,6 +180,14 @@ export async function boostStartHere(searchOut, terms, opts = {}, fetchImpl = fe
   const text = await response.text();
   if (text.length > MAX_BYTES) return searchOut;
   const startHere = parseStartHereTools(text, { freeOnly: !!opts.freeTier });
+  if (!startHere.length) {
+    // Free-tier search with nothing to fall back on: say why instead of a bare empty list.
+    if (opts.freeTier && !(searchOut.tools || []).length) {
+      const candidates = parseTaskCatalogTools(text, 5);
+      return { ...searchOut, start_here_task: taskId, note: [searchOut.note, noFreeTierNote(taskId, candidates)].filter(Boolean).join(" "), ...(candidates.length ? { task_candidates: candidates } : {}) };
+    }
+    return searchOut;
+  }
   return mergeStartHere(searchOut, startHere, { limit: opts.limit || 3, taskId });
 }
 
@@ -171,7 +203,9 @@ export async function fetchSearch(terms, opts = {}, fetchImpl = fetch) {
   const out = compactSearch(JSON.parse(text), opts.limit || 3);
   const extra = opts.mcp ? { note: MCP_FILTER_NOTE } : {};
   let result = { ...out, ...extra, source: url, source_bytes: Buffer.byteLength(text), returned_bytes: Buffer.byteLength(JSON.stringify(out.tools)) };
-  if (opts.freeTier) {
+  // Start here sources of the matched task lead the rows. With --mcp the
+  // filter is explicit, so the task's non-MCP sources are not mixed in.
+  if (opts.freeTier || !opts.mcp) {
     try { result = await boostStartHere(result, terms, opts, fetchImpl); }
     catch { /* keep the catalog rows if the task page cannot be applied */ }
     result.returned_bytes = Buffer.byteLength(JSON.stringify(result.tools));

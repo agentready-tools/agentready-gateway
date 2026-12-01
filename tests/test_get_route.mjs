@@ -157,7 +157,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.10");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.11");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -206,7 +206,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.10");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.11");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -251,9 +251,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.10");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.11");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.10 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.11 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -273,7 +273,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.10");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.11");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -286,7 +286,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.10 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.11 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -665,3 +665,51 @@ for (const phrase of BANK_PHRASES) {
     assert.ok(top.score >= 400, `score ${top.score}`);
   });
 }
+
+// --- 0.4.11: Cursor feedback aliases ---
+for (const [phrase, id] of [
+  ["read crypto prices and onchain data", "find-crypto-data"],
+  ["research a company for venture investment", "research-startups"],
+  ["analyze website or product usage", "analyze-website-traffic"],
+  ["product analytics", "analyze-website-traffic"],
+  ["find a design asset", "find-design-assets"],
+]) {
+  test(`findTasks maps "${phrase}" to ${id}`, () => {
+    const top = findTasks(phrase, inventory, 4)[0];
+    assert.equal(top?.id, id, JSON.stringify(top));
+    assert.ok(top.score >= 400);
+  });
+}
+
+for (const [phrase, notId] of [
+  ["payment gateway", "find-crypto-data"],
+  ["send a company announcement email", "research-startups"],
+  ["generate a design mockup image", "find-design-assets"],
+  ["stock trading api", "find-crypto-data"],
+  ["crawl a website for pricing", "analyze-website-traffic"],
+]) {
+  test(`findTasks does not send "${phrase}" to ${notId}`, () => {
+    const top = findTasks(phrase, inventory, 4)[0];
+    assert.notEqual(top?.id, notId, JSON.stringify(top));
+  });
+}
+
+test("findRoute for a stock price says there is no task and names the closest", async () => {
+  let called = false;
+  for (const phrase of ["look up a stock price", "get a stock quote"]) {
+    const result = await findRoute(phrase, inventory, { fetchImpl: async () => { called = true; return new Response("x"); } });
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.reason, "no_task_match");
+    assert.deepEqual(result.suggestions[0], "check-brokerage-account");
+    assert.match(result.hint, /No task covers stock/);
+    assert.ok(!result.suggestions.some((id) => id.startsWith("look-up")));
+  }
+  assert.equal(called, false);
+});
+
+test("findRoute still routes stock trading api to check-brokerage-account", async () => {
+  const result = await findRoute("stock trading api", inventory, {
+    fetchImpl: async () => new Response("# Check a brokerage account or place a trade\n\n## APIs and MCP servers in the catalog\n", { status: 200, headers: { "content-type": "text/markdown" } }),
+  });
+  assert.equal(result.id, "check-brokerage-account");
+});
