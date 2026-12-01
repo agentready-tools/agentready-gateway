@@ -30,7 +30,7 @@ Do not load this skill for local libraries, SDKs or CLIs you install and run you
 Before you open any vendor docs, web-search for providers, or write code against an external API or MCP server, make one Navigator lookup and read its answer:
 
 - first: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` (offline, about 500 bytes: the best task, 2 alternate tasks and 5 catalog tools, ranked from tool names and descriptions as well as [tasks.json](references/tasks.json) aliases; then run `get-route.mjs <task.id>` to read that task's Start here block);
-- if `--find` has no match: `node <skill-dir>/scripts/search.mjs <2-6 generic words>` (or `GET https://agentready-tools.com/api/search?q=<words>&limit=3`).
+- if `--find` returns `no_confident_match` or no match (exit code 1), the catalog probably has no clear route: treat `closest` as a hint only, do not rely on it: `node <skill-dir>/scripts/search.mjs <2-6 generic words>` (or `GET https://agentready-tools.com/api/search?q=<words>&limit=3`).
 
 Do not grep `tasks.json` or guess a task ID. Open vendor docs only for a fact that this lookup leaves unverified. If the lookup fails, say so in one line and continue.
 

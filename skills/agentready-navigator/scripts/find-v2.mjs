@@ -13,6 +13,17 @@ export const RRF_K = 60;
 export const PROPERTY_BOOST = 0.002;
 export const CATALOG_EDGE_WEIGHT = 0.5;
 export const CARD_BYTE_SOFT_CAP = 520;
+// Confidence floor (0.5.0). A card is confident when at least one holds:
+//   1. the task matcher scored an alias, phrase or brand hit (>= FLOOR_MATCHER_SCORE);
+//   2. the query names a catalogued tool (every word of the tool name is in the query);
+//   3. one of the top BM25 tools matches >= FLOOR_MIN_TERMS distinct query words that are
+//      informative (idf >= FLOOR_MIN_IDF, so "and", "api", "with" do not count).
+// A single stray word ("book", "smart", "delivery") that happens to sit in some vendor
+// description is not evidence. Tuned on the dev set only (expected.json plus negatives-dev.json).
+export const FLOOR_MATCHER_SCORE = 400;
+export const FLOOR_MIN_TERMS = 2;
+export const FLOOR_MIN_IDF = 2.5;
+export const FLOOR_TOP_DOCS = 5;
 export const ROUTE_INDEX_SCHEMA = "agentready-route-index/1";
 
 export function tokenize(value) {
@@ -113,6 +124,32 @@ function taskRankFromTools(views, toolRank) {
     .map(([id]) => id);
 }
 
+function idfOf(index, term) {
+  const df = index.df[term] || 0;
+  return Math.log(1 + (index.N - df + 0.5) / (df + 0.5));
+}
+
+export function confidenceSignals(index, phrase, matcher, toolRank) {
+  const terms = [...new Set(tokenize(phrase))];
+  const matcherScore = matcher[0]?.score ?? 0;
+  const termSet = new Set(terms);
+  const named = index.tools.find((tool) => {
+    const nameTokens = tokenize(tool.name);
+    return nameTokens.length > 0 && String(tool.name).length >= 4 && nameTokens.every((t) => termSet.has(t));
+  });
+  let bestTerms = 0;
+  for (const row of toolRank.slice(0, FLOOR_TOP_DOCS)) {
+    const doc = index.docs.find((d) => d.slug === row.slug);
+    const n = doc ? terms.filter((t) => doc.tf[t] && idfOf(index, t) >= FLOOR_MIN_IDF).length : 0;
+    bestTerms = Math.max(bestTerms, n);
+  }
+  const reasons = [];
+  if (matcherScore >= FLOOR_MATCHER_SCORE) reasons.push("task_matcher");
+  if (named) reasons.push("names_tool:" + named.slug);
+  if (bestTerms >= FLOOR_MIN_TERMS) reasons.push("bm25_terms");
+  return { confident: reasons.length > 0, reasons, matcher_score: matcherScore, named_tool: named?.slug || null, bm25_informative_terms: bestTerms };
+}
+
 function buildCard(task, alternates, tools) {
   const card = {
     task: task ? { id: task.id, label: task.label } : null,
@@ -165,8 +202,10 @@ export function answerCard(index, inventory, phrase) {
   }
   tools.sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug));
   const card = buildCard(picked, alternates, tools);
+  const confidence = confidenceSignals(index, phrase, matcher, toolRank);
   return {
     card,
+    confidence,
     bytes: Buffer.byteLength(JSON.stringify(card)),
     debug: {
       matcher: matcher.map((row) => ({ id: row.id, score: row.score })),
@@ -174,24 +213,36 @@ export function answerCard(index, inventory, phrase) {
       from_tools: fromTools.slice(0, 5),
       fused_tasks: taskIds.slice(0, 5),
       fallback_task_from_tool_edges: matcher.length === 0 && Boolean(picked),
+      confidence,
       hints: want,
       index: { built_at: index.built_at, tools: index.N, edges: index.edges.length },
     },
   };
 }
 
-// CLI result for `--find`. Adds an unavailable status when nothing matched.
+// CLI result for `--find`. Three outcomes: "lookup" (confident card), "no_confident_match"
+// (the floor: weak evidence, the nearest task is only a hint) and "unavailable" (nothing at all).
 export function findCard(phrase, inventory, index, { debug = false } = {}) {
-  const { card, bytes, debug: dbg } = answerCard(index, inventory, phrase);
-  const found = Boolean(card.task) || card.tools.length > 0;
-  const out = found
-    ? { status: "lookup", ...card }
-    : {
-        status: "unavailable",
-        reason: "no_task_match",
-        query: phrase,
-        hint: "try a shorter generic intent, or search.mjs; do not guess a task ID",
-        ...card,
-      };
+  const { card, bytes, debug: dbg, confidence } = answerCard(index, inventory, phrase);
+  let out;
+  if (!card.task && card.tools.length === 0) {
+    out = {
+      status: "unavailable",
+      reason: "no_task_match",
+      query: phrase,
+      hint: "try a shorter generic intent, or search.mjs; do not guess a task ID",
+      ...card,
+    };
+  } else if (!confidence.confident) {
+    out = {
+      status: "no_confident_match",
+      reason: "weak_evidence",
+      query: phrase,
+      hint: "nothing in the catalog clearly covers this. The closest task is a guess, not an answer; try a shorter generic intent, search.mjs, or conclude the catalog has no route",
+      closest: card.task ? { id: card.task.id, label: card.task.label } : null,
+    };
+  } else {
+    out = { status: "lookup", ...card };
+  }
   return debug ? { ...out, bytes, debug: dbg } : out;
 }

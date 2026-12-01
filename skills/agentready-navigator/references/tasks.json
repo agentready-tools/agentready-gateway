@@ -355,7 +355,11 @@
       "label": "Deploy a website",
       "aliases": [
         "publish site",
-        "web deployment"
+        "web deployment",
+        "host a static site",
+        "static site hosting",
+        "deploy a static site",
+        "host a website"
       ]
     },
     {
@@ -791,7 +795,9 @@
       "label": "Automate a workflow",
       "aliases": [
         "workflow automation",
-        "automate apps"
+        "automate apps",
+        "run a scheduled job",
+        "cron job"
       ]
     },
     {
