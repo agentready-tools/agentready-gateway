@@ -5,10 +5,11 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-export const USER_AGENT = "AgentReadyNavigator/0.4.7";
+export const USER_AGENT = "AgentReadyNavigator/0.4.8";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
+export const MCP_FILTER_NOTE = "Results are limited to tools with an MCP server. A local or no-MCP option may still be the first path. For browser automation, get-route.mjs --find \"browser automation\" leads with a local browser.";
 const MAX_BYTES = 1024 * 1024;
 
 export function looksPrivate(terms) {
@@ -66,7 +67,8 @@ export async function fetchSearch(terms, opts = {}, fetchImpl = fetch) {
   const text = await response.text();
   if (text.length > MAX_BYTES) return { status: "unavailable", reason: "response_too_large", source: url };
   const out = compactSearch(JSON.parse(text), opts.limit || 3);
-  return { ...out, source: url, source_bytes: Buffer.byteLength(text), returned_bytes: Buffer.byteLength(JSON.stringify(out.tools)) };
+  const extra = opts.mcp ? { note: MCP_FILTER_NOTE } : {};
+  return { ...out, ...extra, source: url, source_bytes: Buffer.byteLength(text), returned_bytes: Buffer.byteLength(JSON.stringify(out.tools)) };
 }
 
 async function main() {

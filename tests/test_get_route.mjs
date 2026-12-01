@@ -13,11 +13,13 @@ const {
   fetchSubgraph,
   resolveTaskId,
   suggestTaskIds,
+  nearestTaskIds,
   findTasks,
   findRoute,
   checkFindPhrase,
   requestUserAgent,
   USER_AGENT,
+  FIND_EXACT_SYNONYMS,
 } = await import(helperUrl.href);
 
 // Tests assume a public install unless they set the env var themselves.
@@ -155,7 +157,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.7");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.8");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -204,7 +206,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.7");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.8");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -249,9 +251,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.7");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.8");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.7 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.8 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -271,7 +273,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.7");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.8");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -284,7 +286,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.7 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.8 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -398,6 +400,9 @@ test("findRoute does not fetch when nothing scores well", async () => {
   assert.equal(called, false);
   assert.equal(result.status, "unavailable");
   assert.equal(result.reason, "no_task_match");
+  assert.ok(Array.isArray(result.suggestions) && result.suggestions.length >= 1, JSON.stringify(result.suggestions));
+  const ids = new Set(inventory.tasks.map((task) => task.id));
+  for (const id of result.suggestions) assert.ok(ids.has(id), id);
 });
 
 // --- 0.4.7 prep: aliases from tester dogfood ---
@@ -535,3 +540,72 @@ for (const phrase of HARNESS_NEGATIVES) {
     assert.ok(!urls.some((u) => u.includes("improve-agent-harness")), urls.join(", "));
   });
 }
+
+// --- 0.4.8: scanned PDF / OCR aliases, always-on suggestions, funnel route ---
+assert.equal(FIND_EXACT_SYNONYMS.scan, "extract-pdf-text");
+
+const PDF_PHRASES = [
+  "extract text from a scanned PDF",
+  "scanned PDF",
+  "scan",
+  "OCR",
+  "image to text",
+  "PDF text",
+];
+for (const phrase of PDF_PHRASES) {
+  test(`findTasks routes "${phrase}" to extract-pdf-text above the findRoute threshold`, () => {
+    const top = findTop(phrase);
+    assert.equal(top?.id, "extract-pdf-text", JSON.stringify(findTasks(phrase, inventory, 4)));
+    assert.ok(top.score >= 400, `score ${top.score}`);
+  });
+}
+
+const PDF_NEGATIVES = ["scan a website", "port scan"];
+for (const phrase of PDF_NEGATIVES) {
+  test(`"${phrase}" does not route to extract-pdf-text`, async () => {
+    const top = findTop(phrase);
+    assert.ok(!(top?.id === "extract-pdf-text" && top.score >= 400), `top ${top?.id} ${top?.score}`);
+    const urls = [];
+    await findRoute(phrase, inventory, {
+      fetchImpl: async (url) => {
+        urls.push(String(url));
+        return okMarkdownResponse(markdownPage());
+      },
+    });
+    assert.ok(!urls.some((u) => u.includes("extract-pdf-text")), urls.join(", "));
+  });
+}
+
+test("invoice OCR still routes to extract-invoice-fields", () => {
+  const top = findTop("invoice OCR");
+  assert.equal(top?.id, "extract-invoice-fields");
+  assert.ok(top.score >= 400, `score ${top.score}`);
+});
+
+test("findRoute always includes nearest suggestions on no_task_match", async () => {
+  const result = await findRoute("zzzz not a real capability phrase", inventory, {
+    fetchImpl: async () => { throw new Error("should not fetch"); },
+  });
+  assert.equal(result.reason, "no_task_match");
+  assert.ok(result.suggestions.length >= 1);
+  assert.deepEqual(result.suggestions, nearestTaskIds("zzzz not a real capability phrase", inventory));
+});
+
+const FUNNEL_PHRASES = [
+  "measure agent traffic funnel and conversion",
+  "traffic funnel",
+  "conversion funnel",
+];
+for (const phrase of FUNNEL_PHRASES) {
+  test(`findTasks routes "${phrase}" to analyze-website-traffic above the findRoute threshold`, () => {
+    const top = findTop(phrase);
+    assert.equal(top?.id, "analyze-website-traffic", JSON.stringify(findTasks(phrase, inventory, 4)));
+    assert.ok(top.score >= 400, `score ${top.score}`);
+  });
+}
+
+test("currency conversion still routes to convert-currency", () => {
+  const top = findTop("currency conversion");
+  assert.equal(top?.id, "convert-currency");
+  assert.ok(top.score >= 400, `score ${top.score}`);
+});

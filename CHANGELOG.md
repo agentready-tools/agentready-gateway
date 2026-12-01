@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.8 (2026-12-01)
+
+- `--find` aliases for scanned PDFs, OCR, image to text and PDF text (`extract-pdf-text`). A small exact-query synonym table maps the whole query "scan" to that task without letting "scan a website" hitch a ride on the includes() alias path.
+- `search.mjs --mcp` still filters to MCP tools, and now notes that a local or no-MCP option may still be the first path. For browser automation it points at `get-route.mjs --find "browser automation"`, which leads with a local browser.
+- `no_task_match` always returns nearest task suggestions. When typo distance is too far, it fills in token-overlap neighbors so a miss is not a silent empty list.
+- `--find` aliases for traffic funnel and conversion funnel (`analyze-website-traffic`), the existing PostHog, Mixpanel and Amplitude route. No new providers.
+- User-Agent is now `AgentReadyNavigator/0.4.8`.
+
+
 ## 0.4.7 (2026-12-01)
 
 - `--find` aliases for Playwright and hosted or remote browser (`browse-website`), PDF tables (`extract-pdf-text`), currency codes and USD to ILS (`convert-currency`), OAuth, login and auth (`manage-identity-access`), and a `crawl-website` row copied from the live task page.

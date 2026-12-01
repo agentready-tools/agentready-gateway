@@ -138,7 +138,15 @@
         "pdf tables",
         "extract tables from a pdf",
         "extract structured tables from a pdf",
-        "pdf table extraction"
+        "pdf table extraction",
+        "scanned PDF",
+        "OCR",
+        "image to text",
+        "PDF text",
+        "extract text from a PDF",
+        "extract text from a scanned PDF",
+        "scan a PDF",
+        "scanned document"
       ]
     },
     {
@@ -282,7 +290,10 @@
       "label": "Analyze website traffic",
       "aliases": [
         "web analytics",
-        "traffic report"
+        "traffic report",
+        "traffic funnel",
+        "conversion funnel",
+        "funnel and conversion"
       ]
     },
     {
