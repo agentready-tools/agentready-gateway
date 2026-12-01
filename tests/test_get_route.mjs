@@ -160,7 +160,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.12");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.13");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -209,7 +209,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.12");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.13");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -254,9 +254,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.12");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.13");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.12 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.13 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -276,7 +276,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.12");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.13");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -289,7 +289,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.12 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.13 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -797,4 +797,102 @@ test("findRoute still routes stock trading api to check-brokerage-account", asyn
     fetchImpl: async () => new Response("# Check a brokerage account or place a trade\n\n## APIs and MCP servers in the catalog\n", { status: 200, headers: { "content-type": "text/markdown" } }),
   });
   assert.equal(result.id, "check-brokerage-account");
+});
+
+// --- 0.4.13: brand and use-case aliases from Cursor dogfood ---
+const THIRTEEN = [
+  ["semantic scholar mcp", "find-research-paper"],
+  ["semanticscholar python", "find-research-paper"],
+  ["search arxiv preprints", "find-research-paper"],
+  ["arxiv papers", "find-research-paper"],
+  ["research papers", "find-research-paper"],
+  ["paper trading", "check-brokerage-account"],
+  ["figma components", "find-design-assets"],
+  ["connect a bank account", "read-bank-data"],
+  ["plaid bank accounts", "read-bank-data"],
+  ["plaid", "read-bank-data"],
+  ["figma", "find-design-assets"],
+  ["arxiv", "find-research-paper"],
+  ["semantic scholar", "find-research-paper"],
+];
+for (const [phrase, id] of THIRTEEN) {
+  test(`0.4.13: "${phrase}" is an alias hit for ${id}`, () => {
+    const top = findTasks(phrase, inventory, 4)[0];
+    assert.equal(top?.id, id, JSON.stringify(findTasks(phrase, inventory, 4)));
+    assert.ok(top.score >= 700, String(top.score));
+  });
+}
+
+test("0.4.13: findRoute returns match find (not near) for the research and bank phrases", async () => {
+  for (const phrase of ["arxiv papers", "search arxiv preprints", "research papers", "plaid bank accounts", "connect a bank account"]) {
+    const r = await findRoute(phrase, inventory, { fetchImpl: async () => new Response("# T\n\n## Start here\n\n1. x\n", { status: 200, headers: { "content-type": "text/markdown" } }) });
+    assert.equal(r.match, "find", phrase);
+  }
+});
+
+test("0.4.13: paper trading does not go to research, and paper searches do not go to brokerage", () => {
+  assert.notEqual(findTasks("paper trading", inventory, 1)[0]?.id, "find-research-paper");
+  for (const phrase of ["research papers", "find a research paper", "paper search", "summarize research papers", "arxiv papers"]) {
+    assert.notEqual(findTasks(phrase, inventory, 1)[0]?.id, "check-brokerage-account", phrase);
+  }
+  assert.equal(findTasks("summarize research papers", inventory, 1)[0]?.id, "synthesize-research");
+});
+
+test("0.4.13: semantic scholar queries carry a dated REST note, other queries do not", async () => {
+  const fetchImpl = async () => new Response("# T\n\n## Start here\n\n1. x\n", { status: 200, headers: { "content-type": "text/markdown" } });
+  const r = await findRoute("semantic scholar mcp", inventory, { fetchImpl });
+  assert.equal(r.notes?.length, 1);
+  assert.match(r.notes[0].text, /REST API/);
+  assert.equal(r.notes[0].source, "https://www.semanticscholar.org/product/api");
+  assert.equal(r.notes[0].checked, "2026-12-01");
+  assert.ok(!/[\u2013\u2014]/.test(r.notes[0].text));
+  assert.equal((await findRoute("semanticscholar python", inventory, { fetchImpl })).notes?.length, 1);
+  assert.equal((await findRoute("arxiv papers", inventory, { fetchImpl })).notes, undefined);
+});
+
+test("0.4.13: scan a website is a near hit on crawl-website, never extract-pdf-text", async () => {
+  const r = await findRoute("scan a website", inventory, { fetchImpl: async () => new Response("# T\n\n## Start here\n\n1. x\n", { status: 200, headers: { "content-type": "text/markdown" } }) });
+  assert.equal(r.match, "near");
+  assert.equal(r.id, "crawl-website");
+  assert.match(r.hint, /ready a site is for agents/);
+  assert.notEqual(findTasks("scan a website", inventory, 1)[0]?.id, "extract-pdf-text");
+  for (const phrase of ["scan a PDF", "scanned document", "scan"]) {
+    assert.equal(findTasks(phrase, inventory, 1)[0]?.id, "extract-pdf-text", phrase);
+  }
+});
+
+test("0.4.13: a brand listed by two tasks does not grab either one", () => {
+  const inv = { tasks: [
+    { id: "task-a", label: "Alpha thing", aliases: [], brands: ["acme", "solo a"] },
+    { id: "task-b", label: "Beta thing", aliases: [], brands: ["acme", "solo b"] },
+  ] };
+  assert.equal(findTasks("acme", inv, 4).length, 0);
+  assert.equal(findTasks("solo a", inv, 4)[0]?.id, "task-a");
+  assert.equal(findTasks("use solo b please", inv, 4)[0]?.id, "task-b");
+  // a brand never outranks a real alias hit
+  const inv2 = { tasks: [
+    { id: "pay", label: "Accept payment", aliases: ["accept payments"], brands: [] },
+    { id: "bank", label: "Read bank data", aliases: [], brands: ["plaid"] },
+  ] };
+  assert.equal(findTasks("accept payments with plaid", inv2, 2)[0]?.id, "pay");
+});
+
+test("0.4.13: shared real brands (gocardless) are not alias hits for either task", () => {
+  const top = findTasks("gocardless", inventory, 4)[0];
+  assert.ok(!top || top.score < 700, JSON.stringify(top));
+});
+
+test("0.4.13: brands match whole words only", () => {
+  assert.ok((findTasks("plaidly", inventory, 1)[0]?.score ?? 0) < 400);
+  assert.equal(findTasks("stock trading api", inventory, 1)[0]?.id, "check-brokerage-account");
+});
+
+test("0.4.13: tasks.json brands and notes stay clean", () => {
+  for (const t of inventory.tasks) {
+    for (const b of t.brands || []) assert.match(b, /^[a-z0-9 ]+$/, b);
+    for (const n of t.notes || []) {
+      assert.ok(n.text && n.source?.startsWith("https://") && /^\d{4}-\d{2}-\d{2}$/.test(n.checked));
+      assert.ok(!/[\u2013\u2014]/.test(n.text));
+    }
+  }
 });

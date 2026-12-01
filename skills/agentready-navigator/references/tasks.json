@@ -196,7 +196,35 @@
       "label": "Find a research paper",
       "aliases": [
         "academic search",
-        "paper search"
+        "paper search",
+        "semantic scholar",
+        "semantic scholar api",
+        "semantic scholar mcp",
+        "semanticscholar python",
+        "arxiv papers",
+        "arxiv preprints",
+        "search arxiv",
+        "preprints"
+      ],
+      "brands": [
+        "arxiv",
+        "semantic scholar",
+        "semanticscholar",
+        "crossref",
+        "openalex",
+        "europe pmc",
+        "pubmed"
+      ],
+      "notes": [
+        {
+          "terms": [
+            "semantic scholar",
+            "semanticscholar"
+          ],
+          "text": "The Semantic Scholar Academic Graph API is a REST API. Its overview page calls it the Semantic Scholar REST API and does not mention an MCP server, so call the HTTP endpoints directly instead of looking for an MCP server.",
+          "source": "https://www.semanticscholar.org/product/api",
+          "checked": "2026-12-01"
+        }
       ]
     },
     {
@@ -478,7 +506,16 @@
         "UI assets",
         "design asset",
         "design assets",
-        "find a design asset"
+        "find a design asset",
+        "figma components",
+        "figma design"
+      ],
+      "brands": [
+        "figma",
+        "framer",
+        "storybook",
+        "chromatic",
+        "shadcn"
       ]
     },
     {
@@ -554,6 +591,10 @@
         "accept payments",
         "merchant of record",
         "customer payment"
+      ],
+      "brands": [
+        "gocardless",
+        "modern treasury"
       ]
     },
     {
@@ -564,7 +605,21 @@
         "accounting api",
         "bank transactions",
         "bank accounting api",
-        "bank accounting"
+        "bank accounting",
+        "connect a bank account",
+        "connect bank account",
+        "link a bank account",
+        "plaid bank accounts"
+      ],
+      "brands": [
+        "plaid",
+        "truelayer",
+        "codat",
+        "xero",
+        "quickbooks",
+        "freshbooks",
+        "gocardless",
+        "modern treasury"
       ]
     },
     {
@@ -582,7 +637,15 @@
       "aliases": [
         "brokerage api",
         "stock trading api",
-        "portfolio positions"
+        "portfolio positions",
+        "paper trading",
+        "alpaca paper trading"
+      ],
+      "brands": [
+        "alpaca",
+        "interactive brokers",
+        "ibkr",
+        "quantconnect"
       ]
     },
     {
@@ -796,7 +859,11 @@
         "look up a stock price",
         "equity quote"
       ],
-      "bundled_only": true
+      "bundled_only": true,
+      "brands": [
+        "alpha vantage",
+        "marketstack"
+      ]
     }
   ],
   "keyless_actions_source": "https://agentready-tools.com/do.md"

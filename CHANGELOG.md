@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.13 (2026-12-01)
+
+- `--find` aliases from Cursor's v0.4.12 run, each with a regression test on the exact phrase: "semantic scholar mcp", "semanticscholar python", "search arxiv preprints", "arxiv papers" and "research papers" go to `find-research-paper` as alias hits (`match: "find"`). "paper trading" goes to `check-brokerage-account`. "figma components" goes to `find-design-assets`. "connect a bank account" and "plaid bank accounts" go to `read-bank-data`, whose live page already lists Plaid, Teller and Stripe Financial Connections for connecting to bank accounts, so no new bank task was added.
+- "scan a website" returns `match: "near"` for `crawl-website` with a hint that "scan" may also mean a readiness check. It is not routed to `extract-pdf-text`; "scan a PDF" still is.
+- Brands: tasks.json tasks may carry a `brands` list. A brand matches a task (score below any alias hit) only when exactly one task lists it, so a brand shared by two tasks, such as GoCardless, decides nothing. The lists are curated, not generated from the hub graph, because graph edges are noisy (for example the find-research-paper node links SerpApi, Ahrefs Scraper and Similarweb Scraper).
+- Dated notes: tasks.json tasks may carry `notes`. When a `--find` query names the vendor, the result gets a `notes` array. The first one: the Semantic Scholar Academic Graph API is a REST API. Source https://www.semanticscholar.org/product/api (it calls it "the Semantic Scholar REST API" and does not mention an MCP server), checked 2026-12-01.
+- User-Agent is now `AgentReadyNavigator/0.4.13`.
+
 ## 0.4.12 (2026-12-01)
 
 - New task `get-stock-quote` ("Get a stock quote or market data"). `--find "look up a stock price"`, "stock quote", "share price", "ticker price" and "stock market data" now land on it. The 0.4.11 no-task entry for stock quotes is removed. "stock trading api" still goes to `check-brokerage-account`.
