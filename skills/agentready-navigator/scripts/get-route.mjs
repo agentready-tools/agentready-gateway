@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
-export const USER_AGENT = "AgentReadyNavigator/0.4.12";
+export const USER_AGENT = "AgentReadyNavigator/0.4.13";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -92,7 +92,37 @@ export const FIND_EXACT_SYNONYMS = {
   scan: "extract-pdf-text",
   gateway: "call-llm",
   router: "call-llm",
+  "research papers": "find-research-paper",
 };
+// Whole-query phrases that are ambiguous between tasks. The query returns the
+// likely task as a near match with a hint instead of a wrong alias hit.
+export const FIND_NEAR_EXACT = {
+  "scan a website": {
+    id: "crawl-website",
+    hint: "Ambiguous: \"scan\" can mean crawl or scrape a site for content (this task), or check how ready a site is for agents. Confirm which one the request means. Do not use extract-pdf-text, which is for documents.",
+  },
+};
+// Brand names listed on a task (tasks.json "brands") act as aliases only when
+// exactly one task lists the brand. A brand listed by two tasks never decides.
+export function brandIndex(inventory) {
+  const idx = new Map();
+  for (const task of inventory?.tasks || []) {
+    for (const b of task.brands || []) {
+      const key = tokensOf(normAlias(b)).join(" ");
+      if (!key) continue;
+      if (!idx.has(key)) idx.set(key, new Set());
+      idx.get(key).add(task.id);
+    }
+  }
+  return idx;
+}
+function hasPhrase(qTokens, phrase) {
+  const p = phrase.split(" ");
+  for (let i = 0; i + p.length <= qTokens.length; i++) if (p.every((t, j) => qTokens[i + j] === t)) return true;
+  return false;
+}
+// Below any alias containment hit (800+), so a brand never outranks a real alias.
+const BRAND_SCORE = 780;
 export function findTasks(phrase, inventory, limit=4, opts={}) {
   const minScore = opts.minScore ?? 200;
   const q = normAlias(checkFindPhrase(phrase)).replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
@@ -101,6 +131,7 @@ export function findTasks(phrase, inventory, limit=4, opts={}) {
   const qTokens = tokensOf(q);
   const qContent = qTokens.filter(t => t.length >= 2 && !FIND_STOP.has(t));
   const exactId = FIND_EXACT_SYNONYMS[q];
+  const brands = brandIndex(inventory);
   const scored = inventory.tasks.map(task => {
     const fields = [task.id, task.label, ...(task.aliases || [])].map(s => normAlias(s));
     let score = 0;
@@ -115,6 +146,10 @@ export function findTasks(phrase, inventory, limit=4, opts={}) {
       const fContent = fToks.filter(t => t.length >= 2 && !FIND_STOP.has(t));
       const hay = qContent.length ? qContent : qTokens;
       if (fContent.length >= 2 && isSubsequence(fContent, hay)) score = Math.max(score, 550 + fContent.length * 20);
+    }
+    for (const b of task.brands || []) {
+      const key = tokensOf(normAlias(b)).join(" ");
+      if (key && brands.get(key)?.size === 1 && hasPhrase(qTokens, key)) score = Math.max(score, BRAND_SCORE);
     }
     const fieldToks = new Set(fields.flatMap(f => tokensOf(f)));
     const content = qContent.length ? qContent : qTokens;
@@ -193,6 +228,17 @@ export function nearTask(phrase, inventory) {
   if (second && second.hits === top.hits) return null;
   return top;
 }
+// Dated, sourced notes from tasks.json, shown only when the query names the
+// vendor they are about (for example "semantic scholar mcp").
+export function routeNotes(id, phrase, inventory) {
+  const task = inventory?.tasks?.find(t => t.id === id);
+  const q = normAlias(phrase).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const out = [];
+  for (const n of task?.notes || []) {
+    if ((n.terms || []).some(t => q.includes(t))) out.push({ text: n.text, source: n.source, checked: n.checked });
+  }
+  return out;
+}
 export async function findRoute(phrase, inventory, opts={}) {
   const terms = checkFindPhrase(phrase);
   const q = normAlias(terms);
@@ -208,7 +254,9 @@ export async function findRoute(phrase, inventory, opts={}) {
   }
   const matches = findTasks(terms, inventory, 4);
   if (!matches.length || matches[0].score < 400) {
-    const near = nearTask(terms, inventory);
+    const fixed = FIND_NEAR_EXACT[normAlias(terms).replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim()];
+    const fixedTask = fixed && inventory?.tasks?.find(t => t.id === fixed.id);
+    const near = fixedTask ? { id: fixedTask.id, label: fixedTask.label, hint: fixed.hint } : nearTask(terms, inventory);
     if (near) {
       const result = await fetchRoute(near.id, inventory, opts);
       return {
@@ -217,7 +265,7 @@ export async function findRoute(phrase, inventory, opts={}) {
         query: terms,
         id: near.id,
         label: near.label,
-        hint: "Nearest task by word overlap, not an alias hit. Confirm it fits the request before using it.",
+        hint: near.hint || "Nearest task by word overlap, not an alias hit. Confirm it fits the request before using it.",
         candidates: matches.filter(m => m.id !== near.id).slice(0, 3).map(({ id, label }) => ({ id, label })),
       };
     }
@@ -232,8 +280,10 @@ export async function findRoute(phrase, inventory, opts={}) {
   }
   const [top, ...rest] = matches;
   const result = await fetchRoute(top.id, inventory, opts);
+  const noteList = routeNotes(top.id, terms, inventory);
   return {
     ...result,
+    ...(noteList.length ? { notes: noteList } : {}),
     match: "find",
     query: terms,
     id: top.id,
