@@ -6,12 +6,12 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import urlencode
-from .recommend import recommend, snapshot_tasks
+from .recommend import recommend, snapshot_tasks, bundled_task_ids
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ORIGIN = "https://agentready-tools.com"
 INDEX = ORIGIN + "/task.md"
-USER_AGENT = "AgentReadyNavigator/0.4.11"
+USER_AGENT = "AgentReadyNavigator/0.4.12"
 
 def request_user_agent(env=None):
     env = os.environ if env is None else env
@@ -97,6 +97,11 @@ def route(tasks, query, existing_tool=False):
     if not q:
         return fallback("no-match")
     def result(slug, match):
+        if slug in bundled_task_ids():
+            # No live page yet: point at the bundled Start here, not a URL that would 404.
+            return {"status": "route", "task_id": slug, "label": tasks[slug],
+                    "bundled_path": f"skills/agentready-navigator/references/local-tasks/{slug}.md",
+                    "match": match, "discovery_only": True}
         return {"status": "route", "task_id": slug, "label": tasks[slug],
                 "url": f"{ORIGIN}/task/{slug}.md", "html_url": f"{ORIGIN}/task/{slug}",
                 "match": match, "discovery_only": True}

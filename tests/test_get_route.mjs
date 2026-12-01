@@ -16,6 +16,9 @@ const {
   nearestTaskIds,
   findTasks,
   findRoute,
+  stem,
+  nearTask,
+  NO_TASK_INTENTS,
   checkFindPhrase,
   requestUserAgent,
   USER_AGENT,
@@ -157,7 +160,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.11");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.12");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -206,7 +209,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.11");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.12");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -251,9 +254,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.11");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.12");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.11 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.12 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -273,7 +276,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.11");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.12");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -286,7 +289,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.11 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.12 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -694,17 +697,99 @@ for (const [phrase, notId] of [
   });
 }
 
-test("findRoute for a stock price says there is no task and names the closest", async () => {
-  let called = false;
-  for (const phrase of ["look up a stock price", "get a stock quote"]) {
-    const result = await findRoute(phrase, inventory, { fetchImpl: async () => { called = true; return new Response("x"); } });
-    assert.equal(result.status, "unavailable");
-    assert.equal(result.reason, "no_task_match");
-    assert.deepEqual(result.suggestions[0], "check-brokerage-account");
-    assert.match(result.hint, /No task covers stock/);
-    assert.ok(!result.suggestions.some((id) => id.startsWith("look-up")));
-  }
-  assert.equal(called, false);
+// --- 0.4.12: get-stock-quote and broader matching ---
+const FOUR_CURSOR = [
+  ["look up a stock price", "get-stock-quote"],
+  ["get a stock quote", "get-stock-quote"],
+  ["share price", "get-stock-quote"],
+  ["ticker price", "get-stock-quote"],
+  ["stock market data", "get-stock-quote"],
+  ["find a design asset", "find-design-assets"],
+  ["find design assets", "find-design-assets"],
+  ["analyze website or product usage", "analyze-website-traffic"],
+  ["analyze website usage", "analyze-website-traffic"],
+  ["read crypto prices and onchain data", "find-crypto-data"],
+  ["stock trading api", "check-brokerage-account"],
+];
+for (const [phrase, id] of FOUR_CURSOR) {
+  test(`0.4.12: "${phrase}" routes to ${id}`, () => {
+    const top = findTasks(phrase, inventory, 4)[0];
+    assert.equal(top?.id, id, JSON.stringify(findTasks(phrase, inventory, 4)));
+    assert.ok(top.score >= 400);
+  });
+}
+
+test("0.4.12: there is no stock no-task entry any more", () => {
+  assert.ok(!NO_TASK_INTENTS.some((n) => n.pattern.test("look up a stock price")));
+});
+
+test("0.4.12: findRoute serves the bundled Start here for get-stock-quote when the live page is 404", async () => {
+  const urls = [];
+  const result = await findRoute("look up a stock price", inventory, {
+    fetchImpl: async (url) => { urls.push(String(url)); return new Response("not found", { status: 404 }); },
+  });
+  assert.equal(result.status, "operational_guidance");
+  assert.equal(result.id, "get-stock-quote");
+  assert.match(result.source, /^bundled:references\/local-tasks\/get-stock-quote\.md$/);
+  assert.equal(result.live_http_status, 404);
+  assert.match(result.markdown, /Alpha Vantage/);
+  assert.match(result.markdown, /Marketstack/);
+  assert.match(result.markdown, /checked 2026-12-01/);
+  assert.deepEqual(urls, ["https://agentready-tools.com/task/get-stock-quote.md"]);
+});
+
+test("0.4.12: the bundled stock page makes no invented claims and has no dashes", async () => {
+  const md = await readFile(new URL("../skills/agentready-navigator/references/local-tasks/get-stock-quote.md", import.meta.url), "utf8");
+  assert.ok(!/[\u2013\u2014]/.test(md));
+  assert.ok(!/https:\/\/agentready-tools\.com\/task\/get-stock-quote/.test(md));
+  for (const needle of ["25 API requests per day", "100 requests per month", "not checked"]) assert.ok(md.includes(needle), needle);
+});
+
+test("0.4.12: a live get-stock-quote page wins over the bundled one", async () => {
+  const live = "# Live stock page\n\n## Start here\n\n1. **[X](https://agentready-tools.com/tools/alpaca)** (No key): live.\n";
+  const result = await fetchRoute("get-stock-quote", inventory, { fetchImpl: async () => new Response(live, { status: 200, headers: { "content-type": "text/markdown" } }) });
+  assert.match(result.markdown, /Live stock page/);
+  assert.equal(result.source, "https://agentready-tools.com/task/get-stock-quote.md");
+});
+
+test("0.4.12: other tasks do not fall back to a bundled page on 404", async () => {
+  const result = await fetchRoute("create-image", inventory, { fetchImpl: async () => new Response("nope", { status: 404 }) });
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.http_status, 404);
+});
+
+test("0.4.12: light stemming meets plural and singular forms", () => {
+  assert.equal(stem("assets"), "asset");
+  assert.equal(stem("prices"), "price");
+  assert.equal(stem("categories"), "category");
+  assert.equal(stem("access"), "access");
+  assert.equal(findTasks("stock quotes", inventory, 1)[0]?.id, "get-stock-quote");
+});
+
+test("0.4.12: near-match fallback returns a unique task with a hint", async () => {
+  const inv = { tasks: [
+    { id: "analyze-website-traffic", label: "Analyze website traffic", aliases: [] },
+    { id: "browse-website", label: "Browse and act on a website", aliases: [] },
+  ] };
+  assert.equal(nearTask("measure website usage", inv)?.id, "analyze-website-traffic");
+  assert.ok((findTasks("measure website usage", inv, 1)[0]?.score ?? 0) < 400);
+  const result = await findRoute("measure website usage", inv, {
+    fetchImpl: async () => new Response("# T\n\n## Start here\n\n1. x\n", { status: 200, headers: { "content-type": "text/markdown" } }),
+  });
+  assert.equal(result.match, "near");
+  assert.equal(result.id, "analyze-website-traffic");
+  assert.match(result.hint, /Nearest task by word overlap/);
+});
+
+for (const phrase of ["payment gateway", "send a company announcement email", "generate a design mockup image", "market research report", "weather in paris"]) {
+  test(`0.4.12: "${phrase}" is not taken by the near-match fallback or stock quote`, () => {
+    assert.equal(nearTask(phrase, inventory), null);
+    assert.notEqual(findTasks(phrase, inventory, 1)[0]?.id, "get-stock-quote");
+  });
+}
+
+test("0.4.12: crypto market data stays on find-crypto-data", () => {
+  assert.equal(findTasks("crypto market data", inventory, 1)[0]?.id, "find-crypto-data");
 });
 
 test("findRoute still routes stock trading api to check-brokerage-account", async () => {

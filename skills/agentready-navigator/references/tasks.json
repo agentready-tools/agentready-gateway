@@ -295,7 +295,11 @@
         "conversion funnel",
         "funnel and conversion",
         "product usage",
-        "product analytics"
+        "product analytics",
+        "website usage",
+        "site usage",
+        "website analytics",
+        "analyze website usage"
       ]
     },
     {
@@ -473,7 +477,8 @@
         "design inspiration",
         "UI assets",
         "design asset",
-        "design assets"
+        "design assets",
+        "find a design asset"
       ]
     },
     {
@@ -493,7 +498,9 @@
         "crypto prices",
         "crypto price",
         "onchain data",
-        "on-chain data"
+        "on-chain data",
+        "crypto prices and onchain data",
+        "crypto market data"
       ]
     },
     {
@@ -772,6 +779,24 @@
         "Claude Code lifecycle automation",
         "coding context compaction"
       ]
+    },
+    {
+      "id": "get-stock-quote",
+      "label": "Get a stock quote or market data",
+      "aliases": [
+        "stock price",
+        "stock prices",
+        "stock quote",
+        "stock quotes",
+        "share price",
+        "share quote",
+        "ticker price",
+        "stock market data",
+        "market data",
+        "look up a stock price",
+        "equity quote"
+      ],
+      "bundled_only": true
     }
   ],
   "keyless_actions_source": "https://agentready-tools.com/do.md"
