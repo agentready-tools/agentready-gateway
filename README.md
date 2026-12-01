@@ -68,12 +68,6 @@ Expected result: a short, evidence-backed comparison, not a provisioned browser 
 
 Runtime-specific installation and activation still need independent validation. If your agent supports manual skill installation, copy the whole `skills/agentready-navigator` directory according to that agent's documentation. To uninstall with the installer, run `npx skills remove agentready-navigator -y`; otherwise use your runtime's documented removal procedure. To update, follow that same procedure and reinstall; Navigator does not auto-update itself.
 
-## Migration from AgentReady Gateway
-
-This project was renamed from AgentReady Gateway. After the GitHub repository rename, the old repository URL should redirect; do not recreate the old repository name. The canonical Skill id is `agentready-navigator`. The previous `--skill agentready-gateway` command is not claimed to work after the Skill folder rename, even if the old repository URL redirects. Uninstall the old Skill, then install with the command above.
-
-The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/<version>`, currently `AgentReadyNavigator/0.4.13`. Releases 0.3.0 through 0.4.5 sent `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
-
 ## How the Skill is built
 
 The layout follows the patterns shared by the most installed public skills ([anthropics/skills](https://github.com/anthropics/skills), [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), the [Agent Skills spec](https://agentskills.io/specification)):
