@@ -5,7 +5,7 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-export const USER_AGENT = "AgentReadyNavigator/0.4.6";
+export const USER_AGENT = "AgentReadyNavigator/0.4.7";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }

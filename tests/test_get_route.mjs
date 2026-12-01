@@ -155,7 +155,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.6");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.7");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -204,7 +204,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.6");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.7");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -249,9 +249,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.6");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.7");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.6 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.7 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -271,7 +271,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.6");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.7");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -284,7 +284,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.6 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.7 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -474,9 +474,64 @@ test("suggestTaskIds keeps near-miss typos working", () => {
   assert.ok(suggestTaskIds("text-to-speach", inventory).includes("generate-speech"));
 });
 
-// Enable after the 0.4.7 inventory refresh adds trace-llm-app (404 on production until the 10:00 hub deploy).
-test.skip("findTasks routes observability tracing for an LLM agent to trace-llm-app", () => {
+test("findTasks routes observability tracing for an LLM agent to trace-llm-app", () => {
   const top = findTop("observability tracing for an LLM agent");
   assert.equal(top?.id, "trace-llm-app");
   assert.ok(top.score >= 400);
 });
+
+// --- #786 PR B: improve-agent-harness aliases, no matcher change ---
+const HARNESS_ALIASES = [
+  "improve agent harness",
+  "optimize coding agent setup",
+  "Claude Code session optimization",
+  "Codex session optimization",
+  "coding session token consumption",
+  "subagent work delegation",
+  "CLAUDE.md instructions",
+  "AGENTS.md instruction hygiene",
+  "skill versus MCP choice",
+  "MCP tool context overhead",
+  "coding session usage analysis",
+  "Claude Code lifecycle hooks",
+  "coding context management",
+  "parallel coding agent orchestration",
+];
+for (const phrase of HARNESS_ALIASES) {
+  test(`findTasks routes "${phrase}" to improve-agent-harness above the findRoute threshold`, () => {
+    const top = findTop(phrase);
+    assert.equal(top?.id, "improve-agent-harness");
+    assert.ok(top.score >= 400, `score ${top.score}`);
+  });
+}
+
+const HARNESS_NEGATIVES = [
+  "OAuth access token",
+  "API token management",
+  "auth token management",
+  "ETH crypto token price",
+  "write a test harness for unit tests",
+  "horse harness",
+  "buy a dog harness",
+  "call Gemini API",
+  "trace my LLM app",
+  "reduce token usage in my app",
+  "reduce token usage",
+  "install a local CLI I already selected",
+  "set up git hooks",
+  "webhook setup",
+];
+for (const phrase of HARNESS_NEGATIVES) {
+  test(`"${phrase}" does not route to improve-agent-harness`, async () => {
+    const top = findTop(phrase);
+    assert.ok(!(top?.id === "improve-agent-harness" && top.score >= 400), `top ${top?.id} ${top?.score}`);
+    const urls = [];
+    await findRoute(phrase, inventory, {
+      fetchImpl: async (url) => {
+        urls.push(String(url));
+        return okMarkdownResponse(markdownPage());
+      },
+    });
+    assert.ok(!urls.some((u) => u.includes("improve-agent-harness")), urls.join(", "));
+  });
+}

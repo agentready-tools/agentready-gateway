@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.4.7 (2026-12-01)
 
 - `--find` aliases for Playwright and hosted or remote browser (`browse-website`), PDF tables (`extract-pdf-text`), currency codes and USD to ILS (`convert-currency`), OAuth, login and auth (`manage-identity-access`), and a `crawl-website` row copied from the live task page.
 - `suggestTaskIds` only counts an edit distance that is small relative to the input length, so short inputs such as "OAuth" no longer suggest `delegate-to-agent` or `generate-speech`.
-- User-Agent is now `AgentReadyNavigator/0.4.6` (it was `AgentReadyNavigator/0.3` through 0.4.5).
+- User-Agent is now `AgentReadyNavigator/0.4.7` (it was `AgentReadyNavigator/0.3` through 0.4.5, and `/0.4.6` on main between 0.4.6 and this release).
 - README: `-a claude-code` and `-a antigravity` install flags, the uninstall command, and Antigravity in the supported agents.
-- Deferred to the 0.4.7 inventory refresh: `trace-llm-app` aliases (a skipped test marks them).
+- Bundled `tasks.json` refreshed from production `/task.md` (snapshot 2026-12-01, 77 tasks), including `crawl-website`, `create-animated-video`, `create-presentation`, `find-learning-resources`, `find-parking`, `generate-video`, `trace-llm-app`, `improve-agent-harness` and `deploy-website`. The `--find` aliases from the previous change are kept even where the live "Also asked as" line lacks them.
+- `improve-agent-harness` carries 14 aliases for coding-agent setup wording. No matcher change. Tests cover 14 alias hits and 14 negatives (OAuth or API token, dog or horse harness, test harness, git hooks, webhook) that must not fetch the harness page.
+- The `trace-llm-app` `--find` test is enabled.
+- Trigger evals: 5 new should-trigger and 12 new should-not-trigger queries.
+- README: the savings sentence now says the paths are modeled, not a live agent run. Numbers unchanged.
 
 ## 0.4.6 (2026-11-30)
 

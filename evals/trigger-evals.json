@@ -20,6 +20,23 @@
     {"query": "debug why our Twilio webhook returns 500", "should_trigger": false},
     {"query": "summarize this article I pasted", "should_trigger": false},
     {"query": "install the agentready MCP server in my Claude config", "should_trigger": false},
-    {"query": "review my SKILL.md frontmatter for spec compliance", "should_trigger": false}
+    {"query": "review my SKILL.md frontmatter for spec compliance", "should_trigger": false},
+    {"query": "My Claude Code sessions consume too many tokens and I do not know which native settings to inspect", "should_trigger": true},
+    {"query": "I need guidance on choosing skills versus MCP for my coding assistant", "should_trigger": true},
+    {"query": "How should I organize independent subagents for coding work", "should_trigger": true},
+    {"query": "Find official guidance for project instructions in Codex", "should_trigger": true},
+    {"query": "which provider should issue OAuth tokens for my agent app", "should_trigger": true},
+    {"query": "OAuth access token", "should_trigger": false},
+    {"query": "API token management", "should_trigger": false},
+    {"query": "auth token management", "should_trigger": false},
+    {"query": "ETH crypto token price", "should_trigger": false},
+    {"query": "write a test harness for unit tests", "should_trigger": false},
+    {"query": "horse harness", "should_trigger": false},
+    {"query": "buy a dog harness", "should_trigger": false},
+    {"query": "set up git hooks", "should_trigger": false},
+    {"query": "webhook setup", "should_trigger": false},
+    {"query": "reduce token usage", "should_trigger": false},
+    {"query": "reduce token usage in my app", "should_trigger": false},
+    {"query": "install a local CLI I already selected", "should_trigger": false}
   ]
 }

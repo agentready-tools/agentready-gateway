@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot_date": "2026-11-30",
+  "snapshot_date": "2026-12-01",
   "source": "https://agentready-tools.com/task.md",
   "status": "snapshot_not_live_verified",
   "tasks": [
@@ -117,6 +117,19 @@
       ]
     },
     {
+      "id": "crawl-website",
+      "label": "Crawl or scrape a website for an agent",
+      "aliases": [
+        "web scraping api",
+        "crawl a website",
+        "scrape a website",
+        "website to markdown",
+        "extract site content",
+        "website crawler for ai agents",
+        "crawl or scrape a website"
+      ]
+    },
+    {
       "id": "extract-pdf-text",
       "label": "Extract text from a document",
       "aliases": [
@@ -189,6 +202,28 @@
       ]
     },
     {
+      "id": "find-learning-resources",
+      "label": "Find free lessons and course materials",
+      "aliases": [
+        "find course materials",
+        "free online course",
+        "learn a topic",
+        "study materials"
+      ]
+    },
+    {
+      "id": "create-presentation",
+      "label": "Create an editable presentation",
+      "aliases": [
+        "create a presentation",
+        "make a slide deck",
+        "build slides",
+        "pitch deck",
+        "google slides deck",
+        "canva presentation"
+      ]
+    },
+    {
       "id": "find-company-info",
       "label": "Find company information",
       "aliases": [
@@ -224,9 +259,13 @@
       "id": "send-email-api",
       "label": "Send transactional email from an app",
       "aliases": [
+        "transactional email API",
+        "send welcome email from code",
+        "password reset email",
+        "email API for Node app",
+        "SMTP alternative for app",
         "transactional email",
         "send email api",
-        "password reset email",
         "welcome email"
       ]
     },
@@ -299,6 +338,40 @@
       ]
     },
     {
+      "id": "generate-video",
+      "label": "Generate a video from a prompt or image",
+      "aliases": [
+        "ai video generation",
+        "text to video",
+        "image to video",
+        "generate a video clip"
+      ]
+    },
+    {
+      "id": "create-animated-video",
+      "label": "Create an animated video with code",
+      "aliases": [
+        "programmatic video",
+        "code driven animation",
+        "animated explainer video",
+        "math animation",
+        "remotion",
+        "manim",
+        "motion canvas"
+      ]
+    },
+    {
+      "id": "find-parking",
+      "label": "Find parking near a destination",
+      "aliases": [
+        "find car park",
+        "parking near restaurant",
+        "parking availability",
+        "parking garage near destination",
+        "parking reservation search"
+      ]
+    },
+    {
       "id": "find-map-route",
       "label": "Find a route",
       "aliases": [
@@ -363,6 +436,10 @@
       "aliases": [
         "authentication setup",
         "access policy",
+        "auth for agents",
+        "mcp authorization",
+        "oauth for mcp server",
+        "machine to machine auth",
         "oauth",
         "oauth login",
         "add oauth login",
@@ -403,8 +480,10 @@
         "browser automation",
         "fill a web form",
         "headless browser",
-        "playwright",
+        "cloud browser",
+        "cloudbrowser",
         "hosted browser",
+        "playwright",
         "remote browser",
         "hosted browser for playwright",
         "browser for playwright",
@@ -627,16 +706,40 @@
       ]
     },
     {
-      "id": "crawl-website",
-      "label": "Crawl or scrape a website for an agent",
+      "id": "trace-llm-app",
+      "label": "Trace an LLM app",
       "aliases": [
-        "web scraping api",
-        "crawl a website",
-        "scrape a website",
-        "website to markdown",
-        "extract site content",
-        "website crawler for ai agents",
-        "crawl or scrape a website"
+        "llm observability",
+        "agent tracing",
+        "llm tracing",
+        "prompt logging",
+        "evals and tracing",
+        "observability tracing"
+      ]
+    },
+    {
+      "id": "improve-agent-harness",
+      "label": "Improve an AI coding agent's harness",
+      "aliases": [
+        "improve agent harness",
+        "optimize coding agent setup",
+        "Claude Code session optimization",
+        "Codex session optimization",
+        "coding session token consumption",
+        "subagent work delegation",
+        "CLAUDE.md instructions",
+        "AGENTS.md instruction hygiene",
+        "skill versus MCP choice",
+        "MCP tool context overhead",
+        "coding session usage analysis",
+        "Claude Code lifecycle hooks",
+        "coding context management",
+        "parallel coding agent orchestration",
+        "optimize coding agent configuration",
+        "coding session consumption analysis",
+        "coding session cost analysis",
+        "Claude Code lifecycle automation",
+        "coding context compaction"
       ]
     }
   ],
