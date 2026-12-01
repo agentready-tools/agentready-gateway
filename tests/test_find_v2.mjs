@@ -23,21 +23,20 @@ const cli = async (...args) => {
 test("held-out independent set (47 queries): v2 gates", async () => {
   const s = await score("heldout-independent");
   assert.equal(s.n, 47);
-  assert.ok(s.top1 >= 0.78, "top1 " + s.top1);
-  assert.ok(s.recall3 >= 0.68, "recall@3 " + s.recall3);
-  assert.ok(s.no_match <= 0.13, "no_match " + s.no_match);
+  // Soft mode always returns the best card, so these are the PR #31 scores.
+  assert.ok(s.top1 >= 0.85, "top1 " + s.top1);
+  assert.ok(s.recall3 >= 0.72, "recall@3 " + s.recall3);
+  assert.equal(s.no_match, 0);
   assert.ok(s.mean_bytes <= 520, "mean bytes " + s.mean_bytes);
-  // The ranking itself (floor off) keeps the PR #31 scores, so a ranker regression still fails.
-  const raw = await score("heldout-independent", { floorOff: true });
-  assert.ok(raw.top1 >= 0.85 && raw.recall3 >= 0.72, "ranker " + raw.top1 + " " + raw.recall3);
+  assert.ok(s.flag_rate_on_correct_top1 <= 0.15, "flag cost " + s.flag_rate_on_correct_top1);
 });
 
 test("original expected set (22 headline queries): v2 gates", async () => {
   const s = await score("expected");
   assert.equal(s.n, 22);
   assert.ok(s.top1 >= 0.8, "top1 " + s.top1);
-  assert.ok(s.recall3 >= 0.62, "recall@3 " + s.recall3);
-  assert.ok(s.no_match <= 0.12, "no_match " + s.no_match);
+  assert.ok(s.recall3 >= 0.65, "recall@3 " + s.recall3);
+  assert.equal(s.no_match, 0);
   assert.ok(s.mean_bytes <= 520, "mean bytes " + s.mean_bytes);
 });
 
@@ -155,15 +154,14 @@ test("CLI --find returns the v2 card; --find-debug adds debug; --find-legacy run
 });
 
 // --- Confidence floor (0.5.0, issue #32)
-test("negatives: dev set is the tuning set, held-out negatives are reported and gated loosely", async () => {
+test("negatives: most out-of-catalog queries are flagged or unavailable, none is a silent confident card by default", async () => {
   const dev = await scoreNegatives("negatives-dev");
   const held = await scoreNegatives("negatives-heldout");
   assert.equal(dev.n, 20);
   assert.equal(held.n, 20);
-  assert.ok(dev.fp_rate <= 0.1, "dev false positives " + dev.fp_rate);
-  assert.ok(held.fp_rate <= 0.25, "held-out false positives " + held.fp_rate);
-  const off = await scoreNegatives("negatives-heldout", { floorOff: true });
-  assert.ok(off.fp_rate >= 0.5, "floor must be doing the work: " + off.fp_rate);
+  assert.ok(dev.unflagged_rate <= 0.1, "dev unflagged cards " + dev.unflagged_rate);
+  assert.ok(held.unflagged_rate <= 0.25, "held-out unflagged cards " + held.unflagged_rate);
+  assert.ok(held.flag_rate >= 0.5, "flag must be doing the work: " + held.flag_rate);
 });
 
 test("negative fixtures do not repeat each other or the positive sets", async () => {
@@ -172,20 +170,27 @@ test("negative fixtures do not repeat each other or the positive sets", async ()
   assert.equal(new Set(all).size, all.length);
 });
 
-test("abstain card: no_confident_match carries only a closest hint, never tools", async () => {
+test("low_confidence card: best card is still returned, with a flag and a one-line hint, about 500 bytes", async () => {
   const { index, inventory } = await loadInputs();
   const out = findCard("control a smart thermostat", inventory, index);
-  assert.equal(out.status, "no_confident_match");
-  assert.equal(out.tools, undefined);
-  assert.equal(out.alternates, undefined);
-  assert.ok(out.hint.length > 0);
-  assert.ok(out.closest === null || (out.closest.id && out.closest.label));
-  assert.ok(Buffer.byteLength(JSON.stringify(out)) < 600);
+  assert.equal(out.status, "lookup");
+  assert.equal(out.low_confidence, true);
+  assert.ok(out.task && out.tools.length > 0 && out.alternates.length > 0);
+  assert.ok(out.hint.length > 0 && !out.hint.includes("\n"));
+  assert.ok(Buffer.byteLength(JSON.stringify(out)) <= 520);
   const dbg = findCard("control a smart thermostat", inventory, index, { debug: true });
   assert.equal(dbg.debug.confidence.confident, false);
   const { code, out: cliOut } = await cli("--find", "control a smart thermostat");
-  assert.equal(cliOut.status, "no_confident_match");
-  assert.equal(code, 1);
+  assert.equal(cliOut.status, "lookup");
+  assert.equal(cliOut.low_confidence, true);
+  assert.equal(code, 0);
+});
+
+test("confident cards carry no low_confidence field", async () => {
+  const { index, inventory } = await loadInputs();
+  const out = findCard("stock quote api", inventory, index);
+  assert.equal(out.low_confidence, undefined);
+  assert.equal(out.hint, undefined);
 });
 
 test("the floor keeps alias hits, tool-name hits and two-word catalog evidence", async () => {
@@ -201,7 +206,7 @@ test("deploy and scheduling aliases now route (they were out-of-catalog notes in
   assert.equal(findCard("run a scheduled job", inventory, index).task.id, "automate-a-workflow");
 });
 
-test("--find-legacy is not affected by the floor", async () => {
+test("--find-legacy is not affected by the flag", async () => {
   const legacy = await cli("--find-legacy", "control a smart thermostat");
-  assert.notEqual(legacy.out.status, "no_confident_match");
+  assert.equal(legacy.out.low_confidence, undefined);
 });
