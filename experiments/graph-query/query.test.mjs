@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { answerCard, rrf } from "./arm-d.mjs";
+import { buildRouteIndex } from "./route-index.mjs";
 import { traverse } from "./query.mjs";
 import { buildEvidenceGraph, checkedToolLinks } from "./evidence.mjs";
 import { extractFilters, resolvePhrase, tasksWithoutVerifiedFreeTier } from "./resolve.mjs";
@@ -77,6 +79,48 @@ test("a lead-tool row puts the vendor page and section on the solves edge", () =
     field: "Repository Management",
     evidence: "checked 2026-12-01",
   });
+});
+
+test("reciprocal rank fusion keeps an item that both lists rank first", () => {
+  const fused = rrf([["a", "b"], ["a", "c"]]);
+  assert.equal(fused[0][0], "a");
+});
+
+test("arm D does not drop a tool because the query says mcp", () => {
+  const index = buildRouteIndex({
+    tasks: [{ id: "find-research-paper", label: "Find a research paper" }],
+    pages: new Map(),
+    liveTools: [
+      { slug: "semantic-scholar", name: "Semantic Scholar", description: "Search academic papers. REST API.", mcp: false },
+      { slug: "other-mcp", name: "Other MCP", description: "An MCP server for mail.", mcp: true },
+    ],
+    catalog: [],
+    hubEdges: [["tool:semantic-scholar", "solves", "task:find-research-paper"]],
+    leadTools: [],
+  });
+  const inventory = { tasks: [{ id: "find-research-paper", label: "Find a research paper", aliases: ["semantic scholar"], brands: [] }] };
+  const card = answerCard(index, inventory, "semantic scholar mcp");
+  assert.ok(card.tools.some((tool) => tool.slug === "semantic-scholar"));
+});
+
+test("arm D falls back to a tool edge when the task matcher misses", () => {
+  const index = buildRouteIndex({
+    tasks: [{ id: "transcribe-audio", label: "Transcribe audio" }],
+    pages: new Map([["transcribe-audio", {
+      markdown: "## Start here\n1. **[Deepgram](https://agentready-tools.com/tools/deepgram)** (API key): transcribe.\n",
+      page: "https://agentready-tools.com/task/transcribe-audio.md",
+    }]]),
+    liveTools: [{ slug: "deepgram", name: "Deepgram", description: "Transcribe a wav file with speech to text.", mcp: false }],
+    catalog: [],
+    hubEdges: [],
+    leadTools: [],
+  });
+  const inventory = { tasks: [{ id: "transcribe-audio", label: "Transcribe audio", aliases: [], brands: [] }] };
+  const card = answerCard(index, inventory, "zzzz unmatched phrase wav");
+  assert.equal(card.tasks[0]?.id, "transcribe-audio");
+  assert.equal(card.debug.fallback, true);
+  assert.ok(card.bytes < 600);
+  assert.equal(card.agent.tools.length <= 5, true);
 });
 
 test("missing free_tier is not a verified yes", () => {

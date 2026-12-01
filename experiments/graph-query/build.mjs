@@ -5,6 +5,7 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildEvidenceGraph } from "./evidence.mjs";
+import { buildRouteIndex } from "./route-index.mjs";
 import { stem } from "../../skills/agentready-navigator/scripts/get-route.mjs";
 
 const STOP = new Set(["a", "an", "the", "and", "or", "for", "of", "in", "on", "to", "with", "from", "by", "via", "api", "mcp", "server", "data", "tool", "tools"]);
@@ -243,9 +244,11 @@ async function main() {
   );
   const evidence = buildEvidenceGraph({ tasks, pages, liveTools: live.tools, catalog, leadTools });
   const hubGraph = hubView(evidence, hub.edges);
+  const routeIndex = buildRouteIndex({ tasks, pages, liveTools: live.tools, catalog, hubEdges: hub.edges, leadTools });
   const dir = arg("--dir", new URL(".", import.meta.url).pathname);
   await writeFile(join(dir, "graph-evidence.json"), JSON.stringify(evidence));
   await writeFile(join(dir, "graph-hub.json"), JSON.stringify(hubGraph));
+  await writeFile(join(dir, "route-index.json"), JSON.stringify(routeIndex));
   const evidenceBytes = Buffer.byteLength(JSON.stringify(evidence));
   const hubViewBytes = Buffer.byteLength(JSON.stringify(hubGraph));
   const publishedBytes = Buffer.byteLength(JSON.stringify(hub));

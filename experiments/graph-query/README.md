@@ -126,6 +126,16 @@ The 19 tasks that still have no checked tool edge: build-an-app, check-service-s
 
 Do not replace `graph.json`. Figma, Plaid, and Alpaca are on evidence edges now. The other 19 tasks are not. Generating Navigator brands from edges is still a later step.
 
+## Arm D, prototype v2
+
+Not shipped. The ship gate is the independent held-out file, and that file is not in the repo.
+
+`route-index.json` holds tools, tasks, edges, and BM25 stats. An edge is `start_here` when a checked section or a lead-tool row links the tool, and `catalog_list` when only `graph.json` does. Properties on a tool are auth, `free_tier`, and mcp.
+
+The card is the task, two alternates, and five tools. BM25 ranks tool name, slug, and description (k1 1.2, b 0.75). That rank is fused with the Navigator 0.4.13 task matcher by reciprocal rank fusion (k 60). A property mention adds 0.002. It does not remove a tool. The word mcp is not a filter. If the matcher returns nothing, the task is the best task on the top tools' edges. `heldout-independent.json` is scored when it exists. This run does not write it.
+
+On the same 22 lookups, arm D is top-1 77%, recall@3 67%, no-match 0%, mean card 441 bytes (largest card 516). `--find` is 82%, 50%, 18%, 3,863 bytes. Recall is 17 points higher. Top-1 is worse, so this set would not pass the ship rule. Five misses: `semanticscholar python` went to invoice extraction, `scan a website` went to summarize a page, `free database with no credit card` went to payments, `MCP server for design files` went to PDF extraction, and `alternative to Alpaca for market data` stayed on the brokerage task. The held-out gate was not evaluated.
+
 ## Rerun
 
 ```sh

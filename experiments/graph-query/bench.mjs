@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Arms: A Navigator 0.4.13 --find, B hub graph, B-clean token overlap, B evidence graph,
 // C hybrid of A with each graph. Expected answers were written before this run.
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, access } from "node:fs/promises";
 import { stem, findTasks, findRoute } from "../../skills/agentready-navigator/scripts/get-route.mjs";
 import { readEdge } from "./query.mjs";
 import { resolvePhrase } from "./resolve.mjs";
+import { answerCard } from "./arm-d.mjs";
 
 const STOP = new Set(["a", "an", "the", "and", "or", "for", "of", "in", "on", "to", "with", "from", "by", "via", "api", "mcp", "server", "data", "tool", "tools"]);
 
@@ -105,6 +106,7 @@ async function main() {
   const expected = JSON.parse(await readFile(new URL("./expected.json", import.meta.url), "utf8"));
   const hub = JSON.parse(await readFile(new URL("./graph-hub.json", import.meta.url), "utf8"));
   const evidence = JSON.parse(await readFile(new URL("./graph-evidence.json", import.meta.url), "utf8"));
+  const routeIndex = JSON.parse(await readFile(new URL("./route-index.json", import.meta.url), "utf8"));
   const clean = overlapGraph(hub, inventory.tasks);
   const graphs = {
     "B-hub": hub,
@@ -118,6 +120,9 @@ async function main() {
     for (const [name, graph] of Object.entries(graphs)) {
       graphsOut[name] = resolvePhrase(graph, inventory.tasks, query.query);
     }
+    const d = query.kind === "task_set"
+      ? { no_match: true, bytes: 0, debug: { skipped: "aggregate is not a card" } }
+      : answerCard(routeIndex, inventory, query.query);
     const hybrids = {};
     if (query.kind !== "task_set") {
       for (const [name, graph] of Object.entries(graphs)) {
@@ -129,6 +134,7 @@ async function main() {
     const row = { id: query.id, set: query.set, query: query.query, kind: query.kind || "lookup" };
     if (query.kind === "task_set") {
       row.A = { no_match: !a.tasks[0], task: a.tasks[0]?.id || null, bytes: a.bytes };
+      row.D = d;
       for (const [name, result] of Object.entries(graphsOut)) {
         row[name] = {
           count: result.tasks.length,
@@ -140,6 +146,7 @@ async function main() {
       }
     } else {
       row.A = { ...scoreLookup(a, query), bytes: a.bytes, debug: a.debug };
+      row.D = { ...scoreLookup(d, query), bytes: d.bytes, debug: d.debug };
       for (const [name, result] of Object.entries(graphsOut)) {
         row[name] = { ...scoreLookup(result, query), bytes: agentBytes(result.agent), debug: result.debug };
       }
@@ -156,7 +163,7 @@ async function main() {
     console.error(query.id, query.query);
   }
   const lookups = rows.filter((row) => row.kind === "lookup");
-  const arms = ["A", "B-hub", "B-hub-clean", "B-evidence", "C-hub", "C-hub-clean", "C-evidence"];
+  const arms = ["A", "B-hub", "B-hub-clean", "B-evidence", "C-hub", "C-hub-clean", "C-evidence", "D"];
   function summarize(subset) {
     const out = {};
     for (const arm of arms) {
@@ -189,18 +196,60 @@ async function main() {
       };
     }
   }
+  const heldout = await scoreHeldOut(inventory, routeIndex);
   const output = {
     run_at: "2026-12-01",
-    rerun: "after hub lead-tool batches 815 and 817",
+    rerun: "arm D prototype v2 on the route index",
     navigator: "0.4.13",
     summary,
     coverage,
     by_set: bySet,
+    heldout,
     aggregate: rows.find((row) => row.kind === "task_set"),
     rows,
   };
   await writeFile(new URL("./results.json", import.meta.url), JSON.stringify(output));
-  console.log(JSON.stringify({ summary, coverage, by_set: bySet }, null, 2));
+  console.log(JSON.stringify({ summary, coverage, by_set: bySet, heldout }, null, 2));
+}
+
+async function scoreHeldOut(inventory, routeIndex) {
+  const url = new URL("./heldout-independent.json", import.meta.url);
+  try {
+    await access(url);
+  } catch {
+    return {
+      skipped: true,
+      reason: "heldout-independent.json is not in the repo. Another author writes it. The ship gate is not evaluated.",
+    };
+  }
+  const file = JSON.parse(await readFile(url, "utf8"));
+  const queries = (file.queries || []).filter((query) => query.kind !== "task_set");
+  const scored = [];
+  for (const query of queries) {
+    const a = await armA(query.query, inventory);
+    const d = answerCard(routeIndex, inventory, query.query);
+    scored.push({ A: { ...scoreLookup(a, query), bytes: a.bytes }, D: { ...scoreLookup(d, query), bytes: d.bytes } });
+  }
+  function pack(key) {
+    const rows = scored.map((row) => row[key]);
+    return {
+      n: rows.length,
+      top1: mean(rows, "top1"),
+      recall_at_3: meanNum(rows, "recall"),
+      no_match: mean(rows, "no_match"),
+      mean_bytes: Math.round(meanNum(rows, "bytes") || 0),
+    };
+  }
+  const A = pack("A");
+  const D = pack("D");
+  const gate = D.recall_at_3 >= A.recall_at_3 + 0.15 && D.top1 >= A.top1 && D.no_match <= A.no_match;
+  return {
+    skipped: false,
+    rule: "Ship only when recall@3 is at least 15 points above --find 0.4.13 and top-1 and no-match are no worse.",
+    A,
+    D,
+    gate,
+  };
 }
 
 if (process.argv[1] && process.argv[1].endsWith("bench.mjs")) main();
