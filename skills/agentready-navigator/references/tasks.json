@@ -403,7 +403,11 @@
       "label": "Find health information",
       "aliases": [
         "medical information search",
-        "health research"
+        "health research",
+        "drug label",
+        "drug labels",
+        "clinical trial",
+        "clinical trials"
       ]
     },
     {
@@ -507,7 +511,10 @@
       "aliases": [
         "llm api",
         "ai gateway",
-        "model routing"
+        "model routing",
+        "llm gateway",
+        "llm router",
+        "model gateway"
       ]
     },
     {

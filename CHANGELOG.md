@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.9 (2026-12-01)
+
+- `search.mjs --free-tier` still filters the catalog to tools with a noted free plan. When the query maps to a task, it also fetches that task page and lists official free, no-key or self-hosted Start here sources first, including off-catalog official links. This covers a health query that ranked a paid literature assistant first, and an "llm gateway" query that returned no catalog hits.
+- `--find` aliases for drug labels and clinical trials (`look-up-health-information`), and for LLM gateway or router wording (`call-llm`). Bare "gateway" and "router" map only as exact queries, so "payment gateway" and "wifi router" are not stolen.
+- User-Agent is now `AgentReadyNavigator/0.4.9`.
+
+
 ## 0.4.8 (2026-12-01)
 
 - `--find` aliases for scanned PDFs, OCR, image to text and PDF text (`extract-pdf-text`). A small exact-query synonym table maps the whole query "scan" to that task without letting "scan a website" hitch a ride on the includes() alias path.
