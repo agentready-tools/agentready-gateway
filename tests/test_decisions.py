@@ -24,7 +24,7 @@ class DecisionsTest(unittest.TestCase):
         self.assertEqual(recommend("missing")["status"], "fallback")
     def test_snapshot(self):
         tasks, date = snapshot_tasks()
-        self.assertEqual(len(tasks), 69)
+        self.assertEqual(len(tasks), 70)
         self.assertEqual(date, "2026-11-30")
         for slug in tasks:
             r = gateway.route(tasks, slug)

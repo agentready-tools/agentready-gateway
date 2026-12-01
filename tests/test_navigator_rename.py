@@ -49,8 +49,8 @@ class NavigatorRenameTest(unittest.TestCase):
         self.assertIn("CDP is not native Playwright", SKILL_ALL)
 
     def test_user_agents_consistent(self):
-        # 0.3: one User-Agent for every network path (Node helpers and Python CLI).
-        ua = "AgentReadyNavigator/0.3"
+        # 0.4.6: one User-Agent for every network path (Node helpers and Python CLI).
+        ua = "AgentReadyNavigator/0.4.6"
         files = [SKILL_DIR / "scripts" / "get-route.mjs", SKILL_DIR / "scripts" / "search.mjs",
                  ROOT / "agentready_gateway" / "__main__.py"]
         for f in files:

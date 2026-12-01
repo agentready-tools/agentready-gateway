@@ -12,7 +12,16 @@ Created and maintained by [Moshe Uziel](https://mosheuziel.com) as part of the i
 npx skills add agentready-tools/agentready-navigator --skill agentready-navigator
 ```
 
-Works with Claude Code, Codex, Cursor and Gemini CLI. Overview and install options: **https://agentready-tools.com/navigator**
+To install for one agent only, add `-a`:
+
+```sh
+npx skills add agentready-tools/agentready-navigator --skill agentready-navigator -a claude-code
+npx skills add agentready-tools/agentready-navigator --skill agentready-navigator -a antigravity
+```
+
+To remove it: `npx skills remove agentready-navigator -y`
+
+Works with Claude Code, Codex, Cursor, Gemini CLI and Antigravity. Overview and install options: **https://agentready-tools.com/navigator**
 
 ## Why it exists
 
@@ -57,13 +66,13 @@ Another example prompt:
 
 Expected result: a short, evidence-backed comparison, not a provisioned browser or a vendor call. Public discovery endpoints need no AgentReady API key; model, runtime and downstream provider costs are separate. Pricing and limits are not verified here. Check current official documentation before obtaining credentials or executing a task.
 
-Runtime-specific installation and activation still need independent validation. If your agent supports manual skill installation, copy the whole `skills/agentready-navigator` directory according to that agent's documentation. To uninstall, use the installer or runtime's documented removal procedure. To update, follow that same procedure and reinstall; Navigator does not auto-update itself.
+Runtime-specific installation and activation still need independent validation. If your agent supports manual skill installation, copy the whole `skills/agentready-navigator` directory according to that agent's documentation. To uninstall with the installer, run `npx skills remove agentready-navigator -y`; otherwise use your runtime's documented removal procedure. To update, follow that same procedure and reinstall; Navigator does not auto-update itself.
 
 ## Migration from AgentReady Gateway
 
 This project was renamed from AgentReady Gateway. After the GitHub repository rename, the old repository URL should redirect; do not recreate the old repository name. The canonical Skill id is `agentready-navigator`. The previous `--skill agentready-gateway` command is not claimed to work after the Skill folder rename, even if the old repository URL redirects. Uninstall the old Skill, then install with the command above.
 
-The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
+The optional Python module remains `agentready_gateway`. `python3 -m agentready_navigator` is a thin alias for the same implementation. Since 0.3.0 every network path (both Node helpers and the Python CLI) sends one User-Agent, `AgentReadyNavigator/<version>`, currently `AgentReadyNavigator/0.4.6`. Releases 0.3.0 through 0.4.5 sent `AgentReadyNavigator/0.3`. Earlier releases sent `AgentReadyGateway/0.1` or `/0.2`, so analytics before and after 2026-11-29 need both names.
 
 ## How the Skill is built
 

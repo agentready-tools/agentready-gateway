@@ -155,7 +155,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.3");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.6");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -204,7 +204,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.3");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.6");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -249,9 +249,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.3");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.6");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.3 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.6 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -271,7 +271,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.3");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.6");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -284,7 +284,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.3 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.6 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -398,4 +398,85 @@ test("findRoute does not fetch when nothing scores well", async () => {
   assert.equal(called, false);
   assert.equal(result.status, "unavailable");
   assert.equal(result.reason, "no_task_match");
+});
+
+// --- 0.4.7 prep: aliases from tester dogfood ---
+function findTop(phrase) {
+  const hits = findTasks(phrase, inventory, 4);
+  return hits[0];
+}
+for (const [phrase, id] of [
+  ["Playwright", "browse-website"],
+  ["hosted browser", "browse-website"],
+  ["remote browser", "browse-website"],
+  ["hosted browser that works with Playwright", "browse-website"],
+  ["extract structured tables from a PDF", "extract-pdf-text"],
+  ["PDF tables", "extract-pdf-text"],
+  ["convert USD to ILS", "convert-currency"],
+  ["currency codes", "convert-currency"],
+  ["no API key currency", "convert-currency"],
+  ["OAuth", "manage-identity-access"],
+  ["add OAuth login", "manage-identity-access"],
+  ["add login", "manage-identity-access"],
+  ["add auth", "manage-identity-access"],
+  ["crawl or scrape a website", "crawl-website"],
+]) {
+  test(`findTasks routes "${phrase}" to ${id} above the findRoute threshold`, () => {
+    const top = findTop(phrase);
+    assert.equal(top?.id, id);
+    assert.ok(top.score >= 400, `score ${top.score}`);
+  });
+}
+
+test("findRoute fetches the OAuth route instead of returning no_task_match", async () => {
+  let url = "";
+  const result = await findRoute("OAuth", inventory, {
+    fetchImpl: async (u) => {
+      url = u;
+      return new Response("# Identity\n\nbody\n", { status: 200, headers: { "content-type": "text/markdown" } });
+    },
+  });
+  assert.equal(url, "https://agentready-tools.com/task/manage-identity-access.md");
+  assert.equal(result.id, "manage-identity-access");
+});
+
+test("new aliases do not steal existing routes", () => {
+  assert.equal(findTop("text to speech")?.id, "generate-speech");
+  assert.equal(findTop("speech to text")?.id, "transcribe-audio");
+  assert.equal(findTop("transactional email API for a Node agent app")?.id, "send-email-api");
+  assert.equal(findTop("welcome email")?.id, "send-email-api");
+  assert.equal(findTop("take payments from customers")?.id, "accept-payment");
+  assert.equal(findTop("merchant of record")?.id, "accept-payment");
+  assert.equal(findTop("hosted postgres serverless database for agent app")?.id, "query-database");
+  assert.notEqual(findTop("OAuth")?.id, "generate-speech");
+  for (const phrase of ["convert USD to ILS", "currency codes", "no API key currency"]) {
+    assert.equal(findTop(phrase)?.id, "convert-currency", phrase);
+  }
+});
+
+test("suggestTaskIds does not suggest delegate-to-agent or generate-speech for OAuth", () => {
+  // Inventory without the OAuth aliases, as shipped in 0.4.6.
+  const stripped = {
+    ...inventory,
+    tasks: inventory.tasks.map((t) =>
+      t.id === "manage-identity-access" ? { ...t, aliases: ["authentication setup", "access policy"] } : t),
+  };
+  for (const phrase of ["OAuth", "oauth", "oauth2", "xyz"]) {
+    const s = suggestTaskIds(phrase, stripped);
+    assert.ok(!s.includes("delegate-to-agent"), `${phrase}: ${s}`);
+    assert.ok(!s.includes("generate-speech"), `${phrase}: ${s}`);
+  }
+  assert.deepEqual(suggestTaskIds("OAuth", stripped), []);
+});
+
+test("suggestTaskIds keeps near-miss typos working", () => {
+  assert.ok(suggestTaskIds("track-issue", inventory).includes("track-issues"));
+  assert.ok(suggestTaskIds("text-to-speach", inventory).includes("generate-speech"));
+});
+
+// Enable after the 0.4.7 inventory refresh adds trace-llm-app (404 on production until the 10:00 hub deploy).
+test.skip("findTasks routes observability tracing for an LLM agent to trace-llm-app", () => {
+  const top = findTop("observability tracing for an LLM agent");
+  assert.equal(top?.id, "trace-llm-app");
+  assert.ok(top.score >= 400);
 });

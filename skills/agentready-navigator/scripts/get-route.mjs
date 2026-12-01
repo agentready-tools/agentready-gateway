@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
-export const USER_AGENT = "AgentReadyNavigator/0.3";
+export const USER_AGENT = "AgentReadyNavigator/0.4.6";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -32,19 +32,24 @@ export function levenshtein(a, b) {
   }
   return row[t.length];
 }
+// Edit distance only counts when it is small relative to the shorter string,
+// so a short input such as "OAuth" cannot reach unrelated IDs or aliases.
+function nearDistance(a, b) {
+  const d = levenshtein(a, b);
+  return d <= Math.max(1, Math.floor(Math.min(a.length, b.length) / 3)) ? d : Infinity;
+}
 export function suggestTaskIds(input, inventory, limit=5) {
   const q=normAlias(input);
   if(!q || !inventory?.tasks) return [];
+  const qid=q.replace(/ /g,"-");
   const scored=inventory.tasks.map(task=>{
     const id=task.id;
-    let d=levenshtein(q,id);
-    const qid=q.replace(/ /g,"-");
-    d=Math.min(d, levenshtein(qid,id));
-    if(id.startsWith(qid)||qid.startsWith(id)) d=Math.min(d, Math.max(0, Math.abs(id.length-qid.length)));
+    let d=Math.min(nearDistance(q,id), nearDistance(qid,id));
+    if(qid.length>=4 && (id.startsWith(qid)||qid.startsWith(id))) d=Math.min(d, Math.max(0, Math.abs(id.length-qid.length)));
     if(qid.length>=4 && id.includes(qid)) d=Math.min(d, 2);
     for(const alias of task.aliases||[]){
       const a=normAlias(alias);
-      d=Math.min(d, levenshtein(q,a), levenshtein(qid, a.replace(/ /g,"-")));
+      d=Math.min(d, nearDistance(q,a), nearDistance(qid, a.replace(/ /g,"-")));
     }
     return {id,d};
   }).filter(x=>x.d<=4).sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
