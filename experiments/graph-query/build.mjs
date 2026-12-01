@@ -235,11 +235,13 @@ async function main() {
   const hub = JSON.parse(await readFile(arg("--hub-graph", "/agent/repos/agentready-tools-hub/graph.json"), "utf8"));
   const live = JSON.parse(await readFile(arg("--tools", "/tmp/tools.json"), "utf8"));
   const catalog = JSON.parse(await readFile(arg("--catalog", "/agent/repos/agentready-tools-hub/lib/catalog.json"), "utf8"));
+  const leadPath = arg("--lead-tools", "/agent/repos/agentready-tools-hub/data/lead-tools.json");
+  const leadTools = JSON.parse(await readFile(leadPath, "utf8")).edges || [];
   const pages = await loadPages(
     arg("--task-dir", "/agent/repos/agentready-tools-hub/task"),
     arg("--bundled-stock", new URL("../../skills/agentready-navigator/references/local-tasks/get-stock-quote.md", import.meta.url).pathname),
   );
-  const evidence = buildEvidenceGraph({ tasks, pages, liveTools: live.tools, catalog });
+  const evidence = buildEvidenceGraph({ tasks, pages, liveTools: live.tools, catalog, leadTools });
   const hubGraph = hubView(evidence, hub.edges);
   const dir = arg("--dir", new URL(".", import.meta.url).pathname);
   await writeFile(join(dir, "graph-evidence.json"), JSON.stringify(evidence));

@@ -86,7 +86,7 @@ function authsFromRecord(tool, extra) {
   return auths;
 }
 
-export function buildEvidenceGraph({ tasks, pages, liveTools, catalog }) {
+export function buildEvidenceGraph({ tasks, pages, liveTools, catalog, leadTools = [] }) {
   const catalogBySlug = new Map(catalog.map((tool) => [tool.slug, tool]));
   const nodes = [];
   const edges = [];
@@ -156,23 +156,35 @@ export function buildEvidenceGraph({ tasks, pages, liveTools, catalog }) {
 
   const tasksWithChecked = [];
   const tasksWithoutChecked = [];
+  const leadsFor = new Map();
+  for (const lead of leadTools) {
+    if (!leadsFor.has(lead.task)) leadsFor.set(lead.task, []);
+    leadsFor.get(lead.task).push(lead);
+  }
   for (const task of tasks) {
     const page = pages.get(task.id);
-    if (!page) {
-      tasksWithoutChecked.push(task.id);
-      continue;
-    }
-    const links = checkedToolLinks(page.markdown, page.page);
+    const links = page ? checkedToolLinks(page.markdown, page.page) : [];
     const linked = new Set();
     for (const link of links) {
       const tool = toolNodes.get(link.slug);
       if (!tool) continue;
       linked.add(link.slug);
       addEdge(tool.id, "solves", "task:" + task.id, source(link.page, link.section, link.slug));
+      const lead = (leadsFor.get(task.id) || []).find((row) => row.slug === link.slug);
+      if (lead) {
+        addEdge(tool.id, "solves", "task:" + task.id, source(lead.page, lead.section, "checked " + lead.checked));
+      }
       for (const auth of link.auths) {
         if (!tool.auth.includes(auth)) tool.auth.push(auth);
         addEdge(tool.id, "has_auth", "auth:" + auth, source(link.page, link.section, auth));
       }
+    }
+    for (const lead of leadsFor.get(task.id) || []) {
+      if (linked.has(lead.slug)) continue;
+      const tool = toolNodes.get(lead.slug);
+      if (!tool) continue;
+      linked.add(lead.slug);
+      addEdge(tool.id, "solves", "task:" + task.id, source(lead.page, lead.section, "checked " + lead.checked));
     }
     if (linked.size) tasksWithChecked.push(task.id);
     else tasksWithoutChecked.push(task.id);
@@ -185,7 +197,7 @@ export function buildEvidenceGraph({ tasks, pages, liveTools, catalog }) {
   return {
     schema: "agentready-evidence-graph/1",
     built_at: "2026-12-01",
-    rule: "solves edges come only from Start here, Run it, Do it now, or How to build and install links to /tools/<slug>. The catalog list on the task page is not an edge. Auth, capability, category, and free_tier edges cite the field they came from. free_tier is only the PR 814 object.",
+    rule: "solves edges come only from Start here, Run it, Do it now, or How to build and install links to /tools/<slug>, plus data/lead-tools.json rows. A lead-tool row adds the vendor page and section as a source on that edge. The catalog list on the task page is not an edge. Auth, capability, category, and free_tier edges cite the field they came from. free_tier is the dated catalog object.",
     counts: {
       nodes: nodes.length,
       edges: edges.length,

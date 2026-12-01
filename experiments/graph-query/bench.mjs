@@ -156,18 +156,24 @@ async function main() {
     console.error(query.id, query.query);
   }
   const lookups = rows.filter((row) => row.kind === "lookup");
-  const summary = {};
-  for (const arm of ["A", "B-hub", "B-hub-clean", "B-evidence", "C-hub", "C-hub-clean", "C-evidence"]) {
-    const scored = lookups.map((row) => row[arm]).filter(Boolean);
-    summary[arm] = {
-      n: scored.length,
-      top1: mean(scored, "top1"),
-      recall_at_3: meanNum(scored, "recall"),
-      hit_at_3: mean(scored, "hit3"),
-      no_match: mean(scored, "no_match"),
-      mean_bytes: Math.round(meanNum(scored, "bytes")),
-    };
+  const arms = ["A", "B-hub", "B-hub-clean", "B-evidence", "C-hub", "C-hub-clean", "C-evidence"];
+  function summarize(subset) {
+    const out = {};
+    for (const arm of arms) {
+      const scored = subset.map((row) => row[arm]).filter(Boolean);
+      out[arm] = {
+        n: scored.length,
+        top1: mean(scored, "top1"),
+        recall_at_3: meanNum(scored, "recall"),
+        hit_at_3: mean(scored, "hit3"),
+        no_match: mean(scored, "no_match"),
+        mean_bytes: Math.round(meanNum(scored, "bytes")),
+      };
+    }
+    return out;
   }
+  const summary = summarize(lookups.filter((row) => row.set !== "coverage"));
+  const coverage = summarize(lookups.filter((row) => row.set === "coverage"));
   const bySet = {};
   for (const set of ["failures", "compositional"]) {
     bySet[set] = {};
@@ -185,14 +191,16 @@ async function main() {
   }
   const output = {
     run_at: "2026-12-01",
+    rerun: "after hub lead-tool batches 815 and 817",
     navigator: "0.4.13",
     summary,
+    coverage,
     by_set: bySet,
     aggregate: rows.find((row) => row.kind === "task_set"),
     rows,
   };
   await writeFile(new URL("./results.json", import.meta.url), JSON.stringify(output));
-  console.log(JSON.stringify({ summary, by_set: bySet }, null, 2));
+  console.log(JSON.stringify({ summary, coverage, by_set: bySet }, null, 2));
 }
 
 if (process.argv[1] && process.argv[1].endsWith("bench.mjs")) main();

@@ -90,6 +90,42 @@ If the hub later generates this graph at build time:
 3. Do not replace Navigator's curated `brands` list with aliases taken from those edges yet. The checked edges do not include Figma, Plaid, or Alpaca, so the brands list still carries them.
 4. Ship the compact `solves` list (about 24KB here), not a copy of every tool description.
 
+## Rerun after the lead-tool batches
+
+Hub PRs #815 and #817 add `data/lead-tools.json`: a solves row is a catalog slug plus the vendor page and section fetched on 2026-12-01. The builder now copies that page and section onto the evidence edge, next to the task-page Start here source. The catalog dump is still not an edge. The resolver was not changed after this run. The original 22 lookups are scored on their own. Five new phrases (`n01` to `n05`) were written before the rerun and are scored separately. `npm` check on the hub was green before this rebuild. `graph.json` on the hub was not rewritten.
+
+Evidence graph after the rebuild: 328,223 bytes, 161 `solves` edges, 59 of 78 tasks with a checked tool, 19 with none, 23 tools with a dated `free_tier`. The first run was 318,088 bytes, 143 edges, 44 tasks, 10 tools with `free_tier`.
+
+Same 22 lookups:
+
+| Arm | Top-1 | Recall@3 | Hit@3 | No match | Mean bytes |
+|---|---|---|---|---|---|
+| A `--find` 0.4.13 | 82% | 50% | 55% | 18% | 3,863 |
+| B hub | 73% | 38% | 41% | 27% | 452 |
+| B hub, token-overlap clean | 73% | 43% | 45% | 27% | 406 |
+| B evidence | 73% | 60% | 64% | 27% | 302 |
+| C `--find` plus hub | 82% | 45% | 50% | 18% | 4,383 |
+| C `--find` plus hub clean | 82% | 50% | 55% | 18% | 4,337 |
+| C `--find` plus evidence | 82% | 67% | 73% | 18% | 4,225 |
+
+Task top-1 did not move. Evidence recall@3 on these 22 went from 39% to 60%, and hit@3 from 41% to 64%, because Figma, Plaid, Alpaca, and the other new leads are now neighbors. Mean evidence answer bytes went from 258 to 302. Hub answer bytes stayed 452. `--find` stayed 3,863. Compact answers are still the smaller payload. They are not a full page, and they still miss when the phrase does not pick a task.
+
+The five new phrases (n=5, too small to treat as a rate):
+
+| Arm | Top-1 | Recall@3 | No match | Mean bytes |
+|---|---|---|---|---|
+| A `--find` | 1/5 | 20% | 4/5 | 1,388 |
+| B hub | 2/5 | 40% | 3/5 | 225 |
+| B evidence | 2/5 | 40% | 3/5 | 84 |
+
+Hits: "search code in a repository" (evidence returned only `github-mcp`, 190 bytes; the hub arm listed CircleCI and Cloudflare ahead of it, 895 bytes) and "translate this paragraph" (`deepl` on both graphs, no match on `--find`). Misses are ties, so the arm returns no task: "transcribe a wav file" ties `transcribe-audio` with `retrieve-drive-document`; "look up a company by domain" ties `find-company-info` with stock quote and support; "read a government publication" ties `look-up-legal-information` with document tasks. The edges for Deepgram, The Companies API, and GovInfo are in the graph. The phrase never selected the task, so the edge was not read. That is the same tie rule as the first run. It was not changed after these scores.
+
+Aggregate "which tasks have no verified free-tier tool": evidence returns 44 tasks, 35 of them missing `free_tier`, out of 59 tasks that have a tool neighbor. Hub returns 58 tasks, 49 missing, out of 73 with a neighbor. `--find` still has no match (280 bytes). More tools have a dated `free_tier` (23, was 10). Missing is still not a verified no. The set is still mostly missing data.
+
+The 19 tasks that still have no checked tool edge: build-an-app, check-service-status, check-visa-requirements, compare-products, create-animated-video, delegate-to-agent, discover-mobile-apps, extract-invoice-fields, find-parking, find-sales-leads, handle-support-ticket, improve-agent-harness, look-up-a-fact, look-up-employee-info, look-up-property, plan-trip, run-marketing-campaign, search-social-posts, summarize-video. Several of those already have a Start here that links a government page or a guide, not a catalog slug. Sales, social, product, and video tasks were left out of #817 because the catalog names are third-party scrapers and no actor page was quoted.
+
+Do not replace `graph.json`. Figma, Plaid, and Alpaca are on evidence edges now. The other 19 tasks are not. Generating Navigator brands from edges is still a later step.
+
 ## Rerun
 
 ```sh
@@ -99,4 +135,4 @@ AGENTREADY_NAVIGATOR_INTERNAL=1 node experiments/graph-query/bench.mjs
 node --test experiments/graph-query/query.test.mjs
 ```
 
-`build.mjs` reads live `tools.json`, the hub `graph.json`, task Markdown, and the PR 814 catalog. The committed `graph-evidence.json` and `graph-hub.json` are the 2026-12-01 snapshot.
+`build.mjs` reads live `tools.json`, the hub `graph.json`, task Markdown, `data/lead-tools.json`, and the catalog on the lead-tool branch. The committed `graph-evidence.json` and `graph-hub.json` are the 2026-12-01 snapshot after PRs #815 and #817.

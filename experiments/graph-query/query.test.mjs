@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { traverse } from "./query.mjs";
-import { checkedToolLinks } from "./evidence.mjs";
+import { buildEvidenceGraph, checkedToolLinks } from "./evidence.mjs";
 import { extractFilters, resolvePhrase, tasksWithoutVerifiedFreeTier } from "./resolve.mjs";
 
 test("traverse follows one solves hop and keeps the seed", () => {
@@ -56,6 +56,27 @@ test("alternative to a named tool does not drop the other tools", () => {
   const tasks = [{ id: "get-stock-quote", label: "Get a stock quote or market data", aliases: ["market data"], brands: [] }];
   const result = resolvePhrase(graph, tasks, "alternative to Alpaca for market data");
   assert.deepEqual(result.tools.map((tool) => tool.slug), ["alpha-vantage"]);
+});
+
+test("a lead-tool row puts the vendor page and section on the solves edge", () => {
+  const graph = buildEvidenceGraph({
+    tasks: [{ id: "search-code", label: "Search code" }],
+    pages: new Map([["search-code", {
+      markdown: "## Start here\n1. **[GitHub](https://agentready-tools.com/tools/github-mcp)** (GitHub account): search files.\n",
+      page: "https://agentready-tools.com/task/search-code.md",
+    }]]),
+    liveTools: [{ slug: "github-mcp", name: "GitHub MCP server", category: "Official platform servers", description: "Official GitHub MCP server.", mcp: true }],
+    catalog: [],
+    leadTools: [{ task: "search-code", slug: "github-mcp", page: "https://github.com/github/github-mcp-server", section: "Repository Management", checked: "2026-12-01" }],
+  });
+  const edge = graph.edges.find((row) => row.rel === "solves");
+  assert.equal(edge.from, "tool:github-mcp");
+  assert.equal(edge.to, "task:search-code");
+  assert.deepEqual(edge.sources[1], {
+    page: "https://github.com/github/github-mcp-server",
+    field: "Repository Management",
+    evidence: "checked 2026-12-01",
+  });
 });
 
 test("missing free_tier is not a verified yes", () => {

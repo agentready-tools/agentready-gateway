@@ -155,7 +155,7 @@
       "query": "which tasks have no verified free-tier tool",
       "tasks": [],
       "tools": [],
-      "predicate": "A task is in the set when it has at least one tool neighbor on the arm's edges and none of those tools have free_tier.available of yes or trial. Missing free_tier is not a verified no. Only ten tools have a free_tier object, from hub PR 814, so most of the set is missing data."
+      "predicate": "A task is in the set when it has at least one tool neighbor on the arm's edges and none of those tools have free_tier.available of yes or trial. Missing free_tier is not a verified no. The dated free_tier objects now include the lead tools from hub PRs 814, 815, and 817, so the set is still mostly missing data. This note was updated before the rerun. The expected task list stays empty."
     },
     {
       "id": "c07",
@@ -191,6 +191,46 @@
       "tools": ["fal-ai"],
       "filters": ["free:unknown"],
       "note": "unknown means a page was checked and did not state a free allowance. A missing free_tier field is not the same thing."
+    },
+    {
+      "id": "n01",
+      "set": "coverage",
+      "query": "search code in a repository",
+      "tasks": ["search-code"],
+      "tools": ["github-mcp"],
+      "note": "Written before the rerun. GitHub MCP Repository Management says browse and query code and search files. CI tools on the page are not acceptable."
+    },
+    {
+      "id": "n02",
+      "set": "coverage",
+      "query": "translate this paragraph",
+      "tasks": ["translate-text"],
+      "tools": ["deepl"],
+      "note": "Written before the rerun. DeepL is the checked lead. The Free API host is not a character quota."
+    },
+    {
+      "id": "n03",
+      "set": "coverage",
+      "query": "transcribe a wav file",
+      "tasks": ["transcribe-audio"],
+      "tools": ["deepgram"],
+      "note": "Written before the rerun. Deepgram pre-recorded listen is the checked lead. AssemblyAI is on the catalog list and was not checked for this edge."
+    },
+    {
+      "id": "n04",
+      "set": "coverage",
+      "query": "look up a company by domain",
+      "tasks": ["find-company-info"],
+      "tools": ["the-companies-api"],
+      "note": "Written before the rerun. The Companies API getting-started page says search and enrich. Other enrichment vendors on the page were not opened."
+    },
+    {
+      "id": "n05",
+      "set": "coverage",
+      "query": "read a government publication",
+      "tasks": ["look-up-legal-information"],
+      "tools": ["govinfo"],
+      "note": "Written before the rerun. GovInfo API reads packages. eCFR has a Run it example and was not given a new lead."
     }
   ]
 }
