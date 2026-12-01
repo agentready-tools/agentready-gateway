@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { traverse } from "./query.mjs";
+import { checkedToolLinks } from "./evidence.mjs";
+import { extractFilters, resolvePhrase, tasksWithoutVerifiedFreeTier } from "./resolve.mjs";
+
+test("traverse follows one solves hop and keeps the seed", () => {
+  const graph = {
+    nodes: [
+      { id: "task:papers", type: "task" },
+      { id: "tool:arxiv-api", type: "tool" },
+      { id: "tool:serpapi", type: "tool" },
+    ],
+    edges: [
+      { from: "tool:arxiv-api", rel: "solves", to: "task:papers", sources: [{ page: "task.md", field: "Start here" }] },
+    ],
+  };
+  const sub = traverse(graph, { seeds: ["task:papers"], hops: 1, relations: ["solves"] });
+  assert.deepEqual(sub.nodes.map((node) => node.id).sort(), ["task:papers", "tool:arxiv-api"]);
+  assert.equal(sub.edges.length, 1);
+  assert.equal(sub.edges[0].sources[0].field, "Start here");
+});
+
+test("checked sections keep Start here links and drop the catalog list", () => {
+  const markdown = [
+    "## Start here",
+    "1. **[arXiv](https://agentready-tools.com/tools/arxiv-api)** (No key): preprints.",
+    "## APIs and MCP servers in the catalog",
+    "- [SerpApi](https://agentready-tools.com/tools/serpapi): search.",
+  ].join("\n");
+  const links = checkedToolLinks(markdown, "https://agentready-tools.com/task/find-research-paper.md");
+  assert.deepEqual(links.map((link) => link.slug), ["arxiv-api"]);
+  assert.deepEqual(links[0].auths, ["keyless"]);
+});
+
+test("filters read free, keyless, and alternative-to", () => {
+  const parsed = extractFilters("alternative to Alpaca for market data");
+  assert.equal(parsed.filters.exclude_name, "alpaca");
+  assert.match(parsed.taskPhrase, /market data/);
+  const keyless = extractFilters("crypto price API without a key");
+  assert.equal(keyless.filters.auth, "keyless");
+});
+
+test("alternative to a named tool does not drop the other tools", () => {
+  const graph = {
+    nodes: [
+      { id: "task:get-stock-quote", type: "task", label: "Get a stock quote or market data" },
+      { id: "tool:alpaca", type: "tool", label: "Alpaca", slug: "alpaca", auth: [], capabilities: [], text: "" },
+      { id: "tool:alpha-vantage", type: "tool", label: "Alpha Vantage", slug: "alpha-vantage", auth: [], capabilities: [], text: "market" },
+    ],
+    edges: [
+      { from: "tool:alpaca", rel: "solves", to: "task:get-stock-quote", sources: [] },
+      { from: "tool:alpha-vantage", rel: "solves", to: "task:get-stock-quote", sources: [] },
+    ],
+  };
+  const tasks = [{ id: "get-stock-quote", label: "Get a stock quote or market data", aliases: ["market data"], brands: [] }];
+  const result = resolvePhrase(graph, tasks, "alternative to Alpaca for market data");
+  assert.deepEqual(result.tools.map((tool) => tool.slug), ["alpha-vantage"]);
+});
+
+test("missing free_tier is not a verified yes", () => {
+  const graph = {
+    nodes: [
+      { id: "tool:turso", type: "tool", free_tier: { available: "yes" } },
+      { id: "tool:figma", type: "tool" },
+    ],
+    edges: [
+      ["tool:turso", "solves", "task:query-database"],
+      ["tool:figma", "solves", "task:find-design-assets"],
+    ],
+  };
+  const set = tasksWithoutVerifiedFreeTier(graph, "solves");
+  assert.deepEqual(set.task_ids, ["find-design-assets"]);
+  assert.equal(set.missing_data_only, 1);
+});

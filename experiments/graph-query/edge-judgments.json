@@ -1,0 +1,47 @@
+{
+  "written_before_run": "2026-12-01",
+  "sample": "solves edges in the published hub graph.json for ten tasks. get-stock-quote is reported separately because that task has zero edges.",
+  "rule": "Precise when the tool's main job is a direct way to finish the task. Same-category neighbors that do a different job are not precise.",
+  "tasks": {
+    "find-research-paper": {
+      "precise": ["arxiv-api", "consensus", "crossref-rest-api", "elicit", "europe-pmc", "openalex-api", "pubmed-eutilities", "semantic-scholar"],
+      "imprecise": ["apify-google-search-scraper", "apify-google-trends-scraper", "context7", "huggingface-mcp", "mcp-reference-servers", "mcp-registry-api", "mcp-registry-discovery-export", "perplexity", "radeance-ahrefs-scraper", "scraperlink-google-search-results-serp-scraper", "serpapi", "tavily", "tri-angle-similarweb-scraper"]
+    },
+    "query-database": {
+      "precise": ["appwrite", "cockroachdb", "convex", "firebase", "mongodb-atlas", "neon", "planetscale", "prisma-postgres", "redis-mcp", "tiger-data", "turso", "upstash", "xata"],
+      "imprecise": ["railway", "render-mcp"]
+    },
+    "find-design-assets": {
+      "precise": ["canva", "figma", "framer", "shadcn-ui", "storybook", "webflow"],
+      "imprecise": ["applitools-mcp", "chromatic", "deque-axe-mcp", "maze-mcp"]
+    },
+    "find-crypto-data": {
+      "precise": ["alchemy", "coingecko", "coinmarketcap", "helius", "moralis", "quicknode"],
+      "imprecise": []
+    },
+    "read-bank-data": {
+      "precise": ["codat", "freshbooks", "mercury", "modern-treasury", "plaid", "quickbooks-online", "ramp", "stripe-financial-connections", "teller", "truelayer", "xero"],
+      "imprecise": ["gocardless", "wise"]
+    },
+    "check-brokerage-account": {
+      "precise": ["alpaca", "ibkr-web-api", "quantconnect-api"],
+      "imprecise": ["coinbase-advanced-trade", "openbb-odp"]
+    },
+    "analyze-website-traffic": {
+      "precise": ["amplitude-mcp", "mixpanel-mcp", "posthog-mcp"],
+      "imprecise": ["bigquery-mcp", "dbt-mcp", "snowflake-mcp"]
+    },
+    "crawl-website": {
+      "precise": ["apify-website-content-crawler", "firecrawl-mcp", "oxylabs-web-api", "scraperapi"],
+      "imprecise": ["apify-mcp"]
+    },
+    "create-image": {
+      "precise": ["black-forest-labs", "fal-ai", "google-image-generation", "ideogram", "leonardo", "openai-images", "recraft", "replicate", "stability-ai"],
+      "imprecise": ["luma-ai", "runway"]
+    },
+    "browse-website": {
+      "precise": ["apify-rag-web-browser", "browser-use-cloud", "browserbase-mcp", "browserless", "cloudbrowser", "kernel", "playwright-cloud-browsers", "playwright-mcp", "steel"],
+      "imprecise": []
+    }
+  }
+}

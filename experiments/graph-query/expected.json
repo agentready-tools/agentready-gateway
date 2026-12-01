@@ -1,0 +1,196 @@
+{
+  "written_before_run": "2026-12-01",
+  "note": "Expected tasks and tools were written from Navigator 0.4.13 task labels, aliases, and brands, plus catalog facts, before any arm was run. Missing free_tier is not treated as a verified no.",
+  "scoring": {
+    "top1": "The first returned task id is in tasks.",
+    "recall_at_3": "Count of acceptable tools in the first three returned tools, divided by the number of acceptable tools. The aggregate query is left out of this mean.",
+    "hit_at_3": "At least one acceptable tool is in the first three. Reported beside recall so a single correct pick is visible.",
+    "no_match": "The arm returns no task id. For the aggregate query, an empty task set.",
+    "bytes": "UTF-8 size of the JSON an agent would read, not the debug dump."
+  },
+  "queries": [
+    {
+      "id": "f01",
+      "set": "failures",
+      "query": "semantic scholar mcp",
+      "tasks": ["find-research-paper"],
+      "tools": ["semantic-scholar"],
+      "note": "The task note says this is a REST API and does not mention an MCP server. The tool is still Semantic Scholar."
+    },
+    {
+      "id": "f02",
+      "set": "failures",
+      "query": "semanticscholar python",
+      "tasks": ["find-research-paper"],
+      "tools": ["semantic-scholar"]
+    },
+    {
+      "id": "f03",
+      "set": "failures",
+      "query": "search arxiv preprints",
+      "tasks": ["find-research-paper"],
+      "tools": ["arxiv-api"]
+    },
+    {
+      "id": "f04",
+      "set": "failures",
+      "query": "arxiv papers",
+      "tasks": ["find-research-paper"],
+      "tools": ["arxiv-api"]
+    },
+    {
+      "id": "f05",
+      "set": "failures",
+      "query": "paper trading",
+      "tasks": ["check-brokerage-account"],
+      "tools": ["alpaca"]
+    },
+    {
+      "id": "f06",
+      "set": "failures",
+      "query": "figma components",
+      "tasks": ["find-design-assets"],
+      "tools": ["figma"]
+    },
+    {
+      "id": "f07",
+      "set": "failures",
+      "query": "connect a bank account",
+      "tasks": ["read-bank-data"],
+      "tools": ["plaid"]
+    },
+    {
+      "id": "f08",
+      "set": "failures",
+      "query": "plaid bank accounts",
+      "tasks": ["read-bank-data"],
+      "tools": ["plaid"]
+    },
+    {
+      "id": "f09",
+      "set": "failures",
+      "query": "scan a website",
+      "tasks": ["crawl-website"],
+      "tools": ["firecrawl-mcp", "apify-website-content-crawler"],
+      "note": "Content crawl, not extract-pdf-text. The phrase is ambiguous with a readiness check. Gold is the crawl task."
+    },
+    {
+      "id": "f10",
+      "set": "failures",
+      "query": "look up a stock price",
+      "tasks": ["get-stock-quote"],
+      "tools": ["alpha-vantage", "marketstack"],
+      "note": "get-stock-quote is bundled_only. The published hub graph has no solves edges for it."
+    },
+    {
+      "id": "f11",
+      "set": "failures",
+      "query": "find a design asset",
+      "tasks": ["find-design-assets"],
+      "tools": ["figma", "shadcn-ui"]
+    },
+    {
+      "id": "f12",
+      "set": "failures",
+      "query": "analyze website usage",
+      "tasks": ["analyze-website-traffic"],
+      "tools": ["posthog-mcp", "amplitude-mcp", "mixpanel-mcp"]
+    },
+    {
+      "id": "f13",
+      "set": "failures",
+      "query": "read crypto prices and onchain data",
+      "tasks": ["find-crypto-data"],
+      "tools": ["coingecko", "alchemy"]
+    },
+    {
+      "id": "c01",
+      "set": "compositional",
+      "query": "keyless tool for research papers",
+      "tasks": ["find-research-paper"],
+      "tools": ["arxiv-api", "semantic-scholar"],
+      "filters": ["auth:keyless"],
+      "note": "arXiv pricing says no key or registration. Semantic Scholar pricing says unauthenticated access is rate-limited."
+    },
+    {
+      "id": "c02",
+      "set": "compositional",
+      "query": "free database with no credit card",
+      "tasks": ["query-database"],
+      "tools": ["turso"],
+      "filters": ["free:yes", "signup:no credit card"],
+      "note": "Neon is a free plan but the checked page does not say whether a card is required, so Neon is not acceptable."
+    },
+    {
+      "id": "c03",
+      "set": "compositional",
+      "query": "MCP server for design files",
+      "tasks": ["find-design-assets"],
+      "tools": ["figma"],
+      "filters": ["capability:mcp"],
+      "note": "shadcn is an MCP server for a component registry, not design files."
+    },
+    {
+      "id": "c04",
+      "set": "compositional",
+      "query": "crypto price API without a key",
+      "tasks": ["find-crypto-data"],
+      "tools": ["coingecko", "coinmarketcap"],
+      "filters": ["auth:keyless"],
+      "note": "Amended before any arm ran. Catalog pricing for CoinMarketCap does not say keyless. The task page Start here line does: CoinMarketCap keyless public API, no key. CoinGecko's Start here line also says no key."
+    },
+    {
+      "id": "c05",
+      "set": "compositional",
+      "query": "alternative to Alpaca for market data",
+      "tasks": ["get-stock-quote"],
+      "tools": ["alpha-vantage", "marketstack"],
+      "exclude_tools": ["alpaca"],
+      "note": "Market data, not another brokerage. Alpaca's graph neighbors are brokerage tools."
+    },
+    {
+      "id": "c06",
+      "set": "compositional",
+      "kind": "task_set",
+      "query": "which tasks have no verified free-tier tool",
+      "tasks": [],
+      "tools": [],
+      "predicate": "A task is in the set when it has at least one tool neighbor on the arm's edges and none of those tools have free_tier.available of yes or trial. Missing free_tier is not a verified no. Only ten tools have a free_tier object, from hub PR 814, so most of the set is missing data."
+    },
+    {
+      "id": "c07",
+      "set": "compositional",
+      "query": "stock quote API with a free key",
+      "tasks": ["get-stock-quote"],
+      "tools": ["alpha-vantage", "marketstack"],
+      "filters": ["free:yes"]
+    },
+    {
+      "id": "c08",
+      "set": "compositional",
+      "query": "hosted postgres on a free plan",
+      "tasks": ["query-database"],
+      "tools": ["neon"],
+      "filters": ["free:yes", "text:postgres"],
+      "note": "Turso is free and needs no card, and it is libSQL / SQLite, not Postgres."
+    },
+    {
+      "id": "c09",
+      "set": "compositional",
+      "query": "free bank sandbox",
+      "tasks": ["read-bank-data"],
+      "tools": ["plaid"],
+      "filters": ["free:yes"],
+      "note": "Plaid's checked line says Sandbox is always free. Production is paid."
+    },
+    {
+      "id": "c10",
+      "set": "compositional",
+      "query": "image API whose free tier was checked and is unknown",
+      "tasks": ["create-image"],
+      "tools": ["fal-ai"],
+      "filters": ["free:unknown"],
+      "note": "unknown means a page was checked and did not state a free allowance. A missing free_tier field is not the same thing."
+    }
+  ]
+}
