@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `--find` aliases for Playwright and hosted or remote browser (`browse-website`), PDF tables (`extract-pdf-text`), currency codes and USD to ILS (`convert-currency`), OAuth, login and auth (`manage-identity-access`), and a `crawl-website` row copied from the live task page.
+- `suggestTaskIds` only counts an edit distance that is small relative to the input length, so short inputs such as "OAuth" no longer suggest `delegate-to-agent` or `generate-speech`.
+- User-Agent is now `AgentReadyNavigator/0.4.6` (it was `AgentReadyNavigator/0.3` through 0.4.5).
+- README: `-a claude-code` and `-a antigravity` install flags, the uninstall command, and Antigravity in the supported agents.
+- Deferred to the 0.4.7 inventory refresh: `trace-llm-app` aliases (a skipped test marks them).
+
 ## 0.4.6 (2026-11-30)
 
 - `get-route.mjs --find` aliases from the 0.4.5 dogfood runs: `query-database` matches hosted Postgres and serverless-database wording; `store-agent-memory` matches "vector store" and "store embeddings".

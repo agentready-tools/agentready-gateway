@@ -35,7 +35,12 @@
       "keyless_action": "https://agentready-tools.com/do/currency.json?from=<ISO>&to=<ISO>&amount=<n>",
       "aliases": [
         "exchange rate",
-        "currency conversion"
+        "currency conversion",
+        "convert usd to ils",
+        "currency codes",
+        "currency converter no api key",
+        "no api key currency",
+        "usd to ils"
       ]
     },
     {
@@ -116,7 +121,11 @@
       "label": "Extract text from a document",
       "aliases": [
         "read PDF",
-        "document extraction"
+        "document extraction",
+        "pdf tables",
+        "extract tables from a pdf",
+        "extract structured tables from a pdf",
+        "pdf table extraction"
       ]
     },
     {
@@ -353,7 +362,14 @@
       "label": "Check identity or access settings",
       "aliases": [
         "authentication setup",
-        "access policy"
+        "access policy",
+        "oauth",
+        "oauth login",
+        "add oauth login",
+        "add login",
+        "add auth",
+        "login for my app",
+        "sso"
       ]
     },
     {
@@ -386,7 +402,13 @@
       "aliases": [
         "browser automation",
         "fill a web form",
-        "headless browser"
+        "headless browser",
+        "playwright",
+        "hosted browser",
+        "remote browser",
+        "hosted browser for playwright",
+        "browser for playwright",
+        "playwright browser"
       ]
     },
     {
@@ -602,6 +624,19 @@
         "jira",
         "linear",
         "create a ticket"
+      ]
+    },
+    {
+      "id": "crawl-website",
+      "label": "Crawl or scrape a website for an agent",
+      "aliases": [
+        "web scraping api",
+        "crawl a website",
+        "scrape a website",
+        "website to markdown",
+        "extract site content",
+        "website crawler for ai agents",
+        "crawl or scrape a website"
       ]
     }
   ],
