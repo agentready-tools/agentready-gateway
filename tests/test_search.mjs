@@ -39,7 +39,7 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
   const ok = async (url, init) => { seen = init; return new Response(JSON.stringify({ count: 1, tools: [{ slug: "steel", name: "Steel" }] }), { headers: { "content-type": "application/json" } }); };
   const r = await fetchSearch("hosted browser", {}, ok);
   assert.equal(seen.headers["User-Agent"], USER_AGENT);
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.10");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.11");
   assert.equal(seen.redirect, "manual");
   assert.equal(r.status, "search_leads");
   const denied = await fetchSearch("hosted browser", {}, async () => new Response("no", { status: 429 }));
@@ -47,9 +47,9 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.10");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.11");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.10 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.11 (internal)");
 });
 
 test("fetchSearch --mcp adds a local or no-MCP first-path note", async () => {
@@ -137,16 +137,107 @@ test("fetchSearch --free-tier leads with the matching task's no-key Start here s
   assert.ok(urls.some((u) => u.endsWith("/task/look-up-health-information.md")));
 });
 
-test("fetchSearch without --free-tier does not fetch a task page", async () => {
+test("fetchSearch without --free-tier still leads with the task's Start here sources", async () => {
+  const urls = [];
+  const fetchImpl = async (url) => {
+    urls.push(String(url));
+    if (String(url).includes("/api/search")) {
+      return new Response(JSON.stringify({ count: 1, tools: [{ slug: "elicit", name: "Elicit" }] }), { headers: { "content-type": "application/json" } });
+    }
+    return new Response(HEALTH_START_HERE, { status: 200, headers: { "content-type": "text/markdown" } });
+  };
+  const result = await fetchSearch("health drug label clinical trial", { inventory }, fetchImpl);
+  assert.equal(result.start_here_task, "look-up-health-information");
+  assert.equal(result.tools[0].start_here, true);
+  assert.ok(result.tools.some((row) => row.slug === "elicit"));
+  assert.ok(!urls.some((u) => u.includes("free_tier=true")));
+});
+
+test("fetchSearch --mcp does not fetch a task page", async () => {
   const urls = [];
   const fetchImpl = async (url) => {
     urls.push(String(url));
     return new Response(JSON.stringify({ count: 1, tools: [{ slug: "elicit", name: "Elicit" }] }), { headers: { "content-type": "application/json" } });
   };
+  const result = await fetchSearch("health drug label clinical trial", { mcp: true, inventory }, fetchImpl);
+  assert.deepEqual(result.tools.map((row) => row.slug), ["elicit"]);
+  assert.ok(!urls.some((u) => u.includes("/task/")));
+});
+
+test("fetchSearch keeps catalog rows when the task page fails", async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).includes("/api/search")) return new Response(JSON.stringify({ count: 1, tools: [{ slug: "elicit", name: "Elicit" }] }), { headers: { "content-type": "application/json" } });
+    return new Response("nope", { status: 500 });
+  };
   const result = await fetchSearch("health drug label clinical trial", { inventory }, fetchImpl);
   assert.deepEqual(result.tools.map((row) => row.slug), ["elicit"]);
-  assert.equal(result.start_here_task, undefined);
-  assert.ok(!urls.some((u) => u.includes("/task/")));
+});
+
+const ANALYTICS_TASK = `# How an agent can analyze website traffic
+
+## Start here
+
+1. **[PostHog MCP](https://agentready-tools.com/tools/posthog-mcp)** (Account sign-in): Hosted MCP server.
+
+2. **[Mixpanel MCP](https://agentready-tools.com/tools/mixpanel-mcp)** (Account sign-in): Hosted MCP servers.
+
+3. **[Amplitude MCP](https://agentready-tools.com/tools/amplitude-mcp)** (Account sign-in): OAuth.
+
+## Websites for this task
+`;
+
+test("fetchSearch 'product analytics' includes PostHog and Mixpanel from Start here", async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).includes("/api/search")) {
+      return new Response(JSON.stringify({ count: 3, tools: [{ slug: "amplitude-mcp", name: "Amplitude" }, { slug: "bigquery-mcp", name: "BigQuery" }, { slug: "dbt-mcp", name: "dbt" }] }), { headers: { "content-type": "application/json" } });
+    }
+    assert.ok(String(url).endsWith("/task/analyze-website-traffic.md"), String(url));
+    return new Response(ANALYTICS_TASK, { status: 200, headers: { "content-type": "text/markdown" } });
+  };
+  const result = await fetchSearch("product analytics", { limit: 3, inventory }, fetchImpl);
+  const slugs = result.tools.map((row) => row.slug);
+  assert.deepEqual(slugs.slice(0, 3), ["posthog-mcp", "mixpanel-mcp", "amplitude-mcp"]);
+  assert.equal(result.start_here_task, "analyze-website-traffic");
+});
+
+const CREATE_IMAGE_TASK = `# Generate an image
+
+## Websites for this task
+
+- [Fal](https://agentready-tools.com/sites/fal.ai) (\`fal.ai\`, not_checked)
+
+## APIs and MCP servers in the catalog
+
+- [Black Forest Labs (FLUX)](https://agentready-tools.com/tools/black-forest-labs) · [Official site](https://docs.bfl.ai/): API key.
+- [fal.ai](https://agentready-tools.com/tools/fal-ai) · [Official site](https://fal.ai/docs) (MCP): API key.
+
+MCP: \`search_tools({})\`.
+`;
+
+test("fetchSearch --free-tier explains an empty result when the task has no Start here block", async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).includes("/api/search")) return new Response(JSON.stringify({ count: 0, tools: [] }), { headers: { "content-type": "application/json" } });
+    assert.ok(String(url).endsWith("/task/create-image.md"), String(url));
+    return new Response(CREATE_IMAGE_TASK, { status: 200, headers: { "content-type": "text/markdown" } });
+  };
+  const result = await fetchSearch("image generation api", { freeTier: true, limit: 3, inventory }, fetchImpl);
+  assert.equal(result.status, "no_results");
+  assert.equal(result.start_here_task, "create-image");
+  assert.match(result.note, /Nothing here qualifies as free/);
+  assert.deepEqual(result.task_candidates.map((row) => row.slug), ["black-forest-labs", "fal-ai"]);
+  assert.ok(!result.tools.length);
+});
+
+test("fetchSearch --free-tier explains venture capital research the same way", async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).includes("/api/search")) return new Response(JSON.stringify({ count: 0, tools: [] }), { headers: { "content-type": "application/json" } });
+    assert.ok(String(url).endsWith("/task/research-startups.md"), String(url));
+    return new Response("# Research startups and investors\n\n## APIs and MCP servers in the catalog\n\n- [Crunchbase API](https://agentready-tools.com/tools/crunchbase-api) · x\n", { status: 200, headers: { "content-type": "text/markdown" } });
+  };
+  const result = await fetchSearch("venture capital research", { freeTier: true, limit: 3, inventory }, fetchImpl);
+  assert.equal(result.start_here_task, "research-startups");
+  assert.match(result.note, /no Start here block/);
+  assert.equal(result.task_candidates[0].slug, "crunchbase-api");
 });
 
 const LLM_START_HERE = `# How an agent can call or route an LLM

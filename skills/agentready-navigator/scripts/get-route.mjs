@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
-export const USER_AGENT = "AgentReadyNavigator/0.4.10";
+export const USER_AGENT = "AgentReadyNavigator/0.4.11";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -151,8 +151,28 @@ export function nearestTaskIds(input, inventory, limit=5, precomputed) {
   for (const x of ranked) { push(x.id); if(out.length===limit) break; }
   return out;
 }
+// Intents the catalog has no task for. A clear "no task, closest are X"
+// beats unrelated "look up ..." suggestions.
+export const NO_TASK_INTENTS = [
+  {
+    pattern: /\b(?:stock|share|equity|ticker)s?\s+(?:price|prices|quote|quotes)\b/,
+    closest: ["check-brokerage-account", "find-crypto-data"],
+    note: "No task covers stock or share quotes. check-brokerage-account is the closest (broker accounts and market data from Alpaca or OpenBB); for market-data APIs run search.mjs \"stock market data\". Say so rather than guessing a price.",
+  },
+];
 export async function findRoute(phrase, inventory, opts={}) {
   const terms = checkFindPhrase(phrase);
+  const q = normAlias(terms);
+  const gap = NO_TASK_INTENTS.find(n => n.pattern.test(q) && !findTasks(terms, inventory, 1).some(m => m.score >= 1000));
+  if (gap) {
+    return {
+      status: "unavailable",
+      reason: "no_task_match",
+      hint: gap.note,
+      query: terms,
+      suggestions: gap.closest.filter(id => inventory?.tasks?.some(t => t.id === id)),
+    };
+  }
   const matches = findTasks(terms, inventory, 4);
   if (!matches.length || matches[0].score < 400) {
     const suggestions = nearestTaskIds(terms, inventory, 5, matches);

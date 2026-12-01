@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.11 (2026-12-01)
+
+- `--find` aliases from Cursor's runs: "crypto prices" and "onchain data" (`find-crypto-data`), "venture investment" (`research-startups`), "product usage" and "product analytics" (`analyze-website-traffic`), "design asset" (`find-design-assets`). Regression tests check that "payment gateway", "stock trading api" and similar queries are not taken over.
+- `--find "look up a stock price"` (and stock or share quote wording) now returns `no_task_match` with a hint that no stock-quote task exists and `check-brokerage-account` is the closest, instead of unrelated "look up" suggestions.
+- `search.mjs` now also leads with the matched task's Start here sources when `--free-tier` is not set (not with `--mcp`). A "product analytics" search now lists PostHog and Mixpanel first. If the task page cannot be read, the catalog rows are returned unchanged.
+- `search.mjs --free-tier` with no result and no free Start here source now says why: the note names the matched task, states that nothing qualifies as free, and `task_candidates` lists that task's catalog tools without any free-tier claim. This covers "image generation api" and "venture capital research".
+- User-Agent is now `AgentReadyNavigator/0.4.11`.
+
 ## 0.4.10 (2026-12-01)
 
 - `search.mjs --free-tier` uses the same Start here fallback for a "bank accounting api" query, which maps to `read-bank-data`. A regression test covers the path. The live task page still has no Start here block: the catalog has no verified access facts for a bank-connection tool and an accounting tool, so none was added.
