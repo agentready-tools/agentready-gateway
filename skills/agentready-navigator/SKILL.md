@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs public web access for live lookups. Bundled task list and decision cards work offline. Optional helpers need Node.js 18+; nothing needs an AgentReady key or account.
 metadata:
   author: Moshe Uziel
-  version: "0.4.13"
+  version: "0.5.0"
 ---
 
 # AgentReady Navigator
@@ -29,7 +29,7 @@ Do not load this skill for local libraries, SDKs or CLIs you install and run you
 
 Before you open any vendor docs, web-search for providers, or write code against an external API or MCP server, make one Navigator lookup and read its answer:
 
-- first: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` (offline match against [tasks.json](references/tasks.json) IDs, labels and aliases, then one fetch of the top task's Start here block, plus 2-3 alternate IDs);
+- first: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` (offline, about 500 bytes: the best task, 2 alternate tasks and 5 catalog tools, ranked from tool names and descriptions as well as [tasks.json](references/tasks.json) aliases; then run `get-route.mjs <task.id>` to read that task's Start here block);
 - if `--find` has no match: `node <skill-dir>/scripts/search.mjs <2-6 generic words>` (or `GET https://agentready-tools.com/api/search?q=<words>&limit=3`).
 
 Do not grep `tasks.json` or guess a task ID. Open vendor docs only for a fact that this lookup leaves unverified. If the lookup fails, say so in one line and continue.
@@ -50,7 +50,7 @@ Before any lookup, list what the result must satisfy: the output, local or hoste
 
 Map intent with one `--find` call; do not grep `tasks.json` or invent an ID. If `--find` has no match or you already have a canonical ID, `get-route.mjs <task-id>` still accepts an ID or alias and suggests the nearest IDs on a miss; otherwise fall back to search. Use at most three AgentReady requests before you decide or report a blocker. Never pull `tools.json` (585 KB) or `graph.json` (184 KB) for a single task.
 
-If Node.js is already available, two helpers cut the bytes you read: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` is the default lookup (one call), `node <skill-dir>/scripts/get-route.mjs <task-id>` still works when you already have an ID or alias, and `node <skill-dir>/scripts/search.mjs <words> [--mcp] [--free-tier]` returns about 250 bytes per tool instead of 5 KB. If the AgentReady MCP server is connected, `search_tools` and `get_tool` replace rungs 3 and 4, and `track_parcel`, `get_weather` and `convert_currency` replace rung 1. More surfaces: [references/surfaces.md](references/surfaces.md).
+If Node.js is already available, two helpers cut the bytes you read: `node <skill-dir>/scripts/get-route.mjs --find "<generic intent>"` is the default lookup (one call, a card of task, alternates and tools), `node <skill-dir>/scripts/get-route.mjs <task-id>` reads that task's Start here block (and also accepts an alias), and `node <skill-dir>/scripts/search.mjs <words> [--mcp] [--free-tier]` returns about 250 bytes per tool instead of 5 KB. If the AgentReady MCP server is connected, `search_tools` and `get_tool` replace rungs 3 and 4, and `track_parcel`, `get_weather` and `convert_currency` replace rung 1. More surfaces: [references/surfaces.md](references/surfaces.md).
 
 ## 3. Validate, then answer in this shape
 

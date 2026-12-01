@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
-export const USER_AGENT = "AgentReadyNavigator/0.4.13";
+export const USER_AGENT = "AgentReadyNavigator/0.5.0";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -458,12 +458,29 @@ export async function fetchSubgraph(id, inventory, {fetchImpl=fetch}={}) {
 async function main(){
   const args=process.argv.slice(2);
   const inventory=JSON.parse(await readFile(new URL("../references/tasks.json",import.meta.url),"utf8"));
-  const findIdx=args.indexOf("--find");
+  const FIND_FLAGS=["--find","--find-debug","--find-legacy"];
+  const findIdx=args.findIndex(a=>FIND_FLAGS.includes(a));
   if(findIdx>=0){
-    if(args.includes("--graph")) throw new Error("usage: node get-route.mjs --find <phrase> [--include-leads]");
+    const mode=args[findIdx];
+    const usage="usage: node get-route.mjs --find|--find-debug|--find-legacy <phrase> [--include-leads (legacy only)]";
+    if(args.includes("--graph")) throw new Error(usage);
     const phrase=args.filter((a,i)=>i!==findIdx && a!=="--include-leads").join(" ");
-    if(!phrase) throw new Error("usage: node get-route.mjs --find <phrase> [--include-leads]");
-    const result=await findRoute(phrase,inventory,{includeLeads:args.includes("--include-leads")});
+    if(!phrase) throw new Error(usage);
+    let result;
+    if(mode!=="--find-legacy"){
+      const v2=await import("./find-v2.mjs");
+      let index=null;
+      try{index=await v2.loadRouteIndex()}catch{}
+      if(index){
+        result=v2.findCard(checkFindPhrase(phrase),inventory,index,{debug:mode==="--find-debug"});
+        process.stdout.write(JSON.stringify(result)+"\n");
+        if(result.status!=="lookup")process.exitCode=1;
+        return;
+      }
+      result={...(await findRoute(phrase,inventory,{includeLeads:args.includes("--include-leads")})),find_version:"legacy",find_note:"route-index.json missing or invalid; used the 0.5.0 ranker"};
+    } else {
+      result=await findRoute(phrase,inventory,{includeLeads:args.includes("--include-leads")});
+    }
     process.stdout.write(JSON.stringify(result)+"\n");
     if(!["operational_guidance","discovery_leads_only"].includes(result.status))process.exitCode=1;
     return;

@@ -1,0 +1,530 @@
+{
+  "written_before_run": "2026-12-01",
+  "note": "Independently authored from live hub task pages and tools.json before scoring. Each tool is an acceptable example, not an exhaustive set. Property constraints apply to the stated use, not all plans or endpoints.",
+  "scoring": {
+    "top1": "The first returned task id is in tasks.",
+    "recall_at_3": "Count of acceptable tools in the first three returned tools divided by the number of listed acceptable tools.",
+    "hit_at_3": "At least one listed acceptable tool is in the first three.",
+    "no_match": "The arm returns no task id.",
+    "bytes": "UTF-8 size of the JSON an agent would read."
+  },
+  "queries": [
+    {
+      "id": "h01",
+      "set": "brand",
+      "query": "Open-Meteo forecast API",
+      "tasks": [
+        "check-weather"
+      ],
+      "tools": [
+        "open-meteo"
+      ]
+    },
+    {
+      "id": "h02",
+      "set": "property",
+      "query": "weather forecast JSON without an API key for a hobby project",
+      "tasks": [
+        "check-weather"
+      ],
+      "tools": [
+        "open-meteo"
+      ]
+    },
+    {
+      "id": "h03",
+      "set": "brand",
+      "query": "17TRACK parcel tracking integration",
+      "tasks": [
+        "track-parcel"
+      ],
+      "tools": [
+        "17track"
+      ]
+    },
+    {
+      "id": "h04",
+      "set": "generic",
+      "query": "track shipments from multiple carriers with an API",
+      "tasks": [
+        "track-parcel"
+      ],
+      "tools": [
+        "aftership-tracking"
+      ]
+    },
+    {
+      "id": "h05",
+      "set": "brand",
+      "query": "Duffel flight offers sandbox",
+      "tasks": [
+        "find-flight"
+      ],
+      "tools": [
+        "duffel"
+      ]
+    },
+    {
+      "id": "h06",
+      "set": "generic",
+      "query": "hotel rates and availability API for a booking app",
+      "tasks": [
+        "find-hotel"
+      ],
+      "tools": [
+        "liteapi"
+      ]
+    },
+    {
+      "id": "h07",
+      "set": "brand",
+      "query": "GDELT article search",
+      "tasks": [
+        "find-news"
+      ],
+      "tools": [
+        "gdelt-doc-api"
+      ]
+    },
+    {
+      "id": "h08",
+      "set": "property",
+      "query": "search news coverage without registering for an API key",
+      "tasks": [
+        "find-news"
+      ],
+      "tools": [
+        "gdelt-doc-api"
+      ]
+    },
+    {
+      "id": "h09",
+      "set": "alternative",
+      "query": "NewsAPI alternative for Guardian articles",
+      "tasks": [
+        "find-news"
+      ],
+      "tools": [
+        "the-guardian-open-platform"
+      ]
+    },
+    {
+      "id": "h10",
+      "set": "brand",
+      "query": "Tavily search for an AI agent",
+      "tasks": [
+        "search-web"
+      ],
+      "tools": [
+        "tavily"
+      ]
+    },
+    {
+      "id": "h11",
+      "set": "property",
+      "query": "web search API with a free plan and no credit card",
+      "tasks": [
+        "search-web"
+      ],
+      "tools": [
+        "tavily"
+      ]
+    },
+    {
+      "id": "h12",
+      "set": "alternative",
+      "query": "SerpApi alternative for ranked web search results",
+      "tasks": [
+        "search-web"
+      ],
+      "tools": [
+        "perplexity"
+      ]
+    },
+    {
+      "id": "h13",
+      "set": "brand",
+      "query": "Firecrawl scrape a page as markdown",
+      "tasks": [
+        "crawl-website"
+      ],
+      "tools": [
+        "firecrawl-mcp"
+      ]
+    },
+    {
+      "id": "h14",
+      "set": "property",
+      "query": "MCP endpoint to scrape a public page without a key",
+      "tasks": [
+        "crawl-website"
+      ],
+      "tools": [
+        "firecrawl-mcp"
+      ]
+    },
+    {
+      "id": "h15",
+      "set": "alternative",
+      "query": "Firecrawl alternative for crawling a site into RAG text",
+      "tasks": [
+        "crawl-website"
+      ],
+      "tools": [
+        "apify-website-content-crawler"
+      ]
+    },
+    {
+      "id": "h16",
+      "set": "generic",
+      "query": "parse scanned PDFs into text for ingestion",
+      "tasks": [
+        "extract-pdf-text"
+      ],
+      "tools": [
+        "llamaparse"
+      ]
+    },
+    {
+      "id": "h17",
+      "set": "brand",
+      "query": "Affinda invoice field extraction",
+      "tasks": [
+        "extract-invoice-fields"
+      ],
+      "tools": [
+        "affinda"
+      ]
+    },
+    {
+      "id": "h18",
+      "set": "brand",
+      "query": "ElevenLabs text to speech",
+      "tasks": [
+        "generate-speech"
+      ],
+      "tools": [
+        "elevenlabs"
+      ]
+    },
+    {
+      "id": "h19",
+      "set": "alternative",
+      "query": "ElevenLabs alternative that returns WAV audio",
+      "tasks": [
+        "generate-speech"
+      ],
+      "tools": [
+        "cartesia"
+      ]
+    },
+    {
+      "id": "h20",
+      "set": "property",
+      "query": "text to speech API with free credits and no credit card",
+      "tasks": [
+        "generate-speech"
+      ],
+      "tools": [
+        "deepgram"
+      ]
+    },
+    {
+      "id": "h21",
+      "set": "generic",
+      "query": "retrieve open access biomedical article full text for a cited review",
+      "tasks": [
+        "synthesize-research"
+      ],
+      "tools": [
+        "europe-pmc"
+      ]
+    },
+    {
+      "id": "h22",
+      "set": "brand",
+      "query": "Resend transactional email API",
+      "tasks": [
+        "send-email-api"
+      ],
+      "tools": [
+        "resend"
+      ]
+    },
+    {
+      "id": "h23",
+      "set": "alternative",
+      "query": "Postmark alternative for app password reset emails",
+      "tasks": [
+        "send-email-api"
+      ],
+      "tools": [
+        "resend"
+      ]
+    },
+    {
+      "id": "h24",
+      "set": "property",
+      "query": "hosted MCP for sending transactional email with a free plan",
+      "tasks": [
+        "send-email-api"
+      ],
+      "tools": [
+        "resend"
+      ]
+    },
+    {
+      "id": "h25",
+      "set": "brand",
+      "query": "HubSpot CRM contact management",
+      "tasks": [
+        "manage-crm-contact"
+      ],
+      "tools": [
+        "hubspot"
+      ]
+    },
+    {
+      "id": "h26",
+      "set": "generic",
+      "query": "execute generated code in an isolated cloud sandbox",
+      "tasks": [
+        "run-code"
+      ],
+      "tools": [
+        "e2b"
+      ]
+    },
+    {
+      "id": "h27",
+      "set": "brand",
+      "query": "Netlify static site deployment",
+      "tasks": [
+        "deploy-website"
+      ],
+      "tools": [
+        "netlify-mcp"
+      ]
+    },
+    {
+      "id": "h28",
+      "set": "alternative",
+      "query": "Vercel alternative to host a static frontend",
+      "tasks": [
+        "deploy-website"
+      ],
+      "tools": [
+        "netlify-mcp"
+      ]
+    },
+    {
+      "id": "h29",
+      "set": "property",
+      "query": "free frontend hosting with a hard spending limit",
+      "tasks": [
+        "deploy-website"
+      ],
+      "tools": [
+        "netlify-mcp"
+      ]
+    },
+    {
+      "id": "h30",
+      "set": "brand",
+      "query": "PagerDuty incident status MCP",
+      "tasks": [
+        "check-service-status"
+      ],
+      "tools": [
+        "pagerduty-mcp"
+      ]
+    },
+    {
+      "id": "h31",
+      "set": "brand",
+      "query": "Runway image to video API",
+      "tasks": [
+        "generate-video"
+      ],
+      "tools": [
+        "runway"
+      ]
+    },
+    {
+      "id": "h32",
+      "set": "generic",
+      "query": "directions API for routing between locations",
+      "tasks": [
+        "find-map-route"
+      ],
+      "tools": [
+        "mapbox"
+      ]
+    },
+    {
+      "id": "h33",
+      "set": "brand",
+      "query": "FlightAware flight status API",
+      "tasks": [
+        "check-flight-status"
+      ],
+      "tools": [
+        "flightaware-aeroapi"
+      ]
+    },
+    {
+      "id": "h34",
+      "set": "brand",
+      "query": "Clerk authentication for my app",
+      "tasks": [
+        "manage-identity-access"
+      ],
+      "tools": [
+        "clerk"
+      ]
+    },
+    {
+      "id": "h35",
+      "set": "generic",
+      "query": "hosted browser sessions for an agent to click through a website",
+      "tasks": [
+        "browse-website"
+      ],
+      "tools": [
+        "browserbase-mcp"
+      ]
+    },
+    {
+      "id": "h36",
+      "set": "property",
+      "query": "cloud browser with free signup and no card",
+      "tasks": [
+        "browse-website"
+      ],
+      "tools": [
+        "steel"
+      ]
+    },
+    {
+      "id": "h37",
+      "set": "alternative",
+      "query": "Browserbase alternative that can also be self-hosted",
+      "tasks": [
+        "browse-website"
+      ],
+      "tools": [
+        "steel"
+      ]
+    },
+    {
+      "id": "h38",
+      "set": "brand",
+      "query": "Groq hosted inference API",
+      "tasks": [
+        "call-llm"
+      ],
+      "tools": [
+        "groq"
+      ]
+    },
+    {
+      "id": "h39",
+      "set": "property",
+      "query": "OpenAI compatible model inference API with a free plan",
+      "tasks": [
+        "call-llm"
+      ],
+      "tools": [
+        "groq"
+      ]
+    },
+    {
+      "id": "h40",
+      "set": "generic",
+      "query": "one API key to route requests to models from different providers",
+      "tasks": [
+        "call-llm"
+      ],
+      "tools": [
+        "openrouter"
+      ]
+    },
+    {
+      "id": "h41",
+      "set": "brand",
+      "query": "Mem0 persistent user memory",
+      "tasks": [
+        "store-agent-memory"
+      ],
+      "tools": [
+        "mem0"
+      ]
+    },
+    {
+      "id": "h42",
+      "set": "property",
+      "query": "local vector store for agent memory without an account",
+      "tasks": [
+        "store-agent-memory"
+      ],
+      "tools": [
+        "chroma"
+      ]
+    },
+    {
+      "id": "h43",
+      "set": "alternative",
+      "query": "Pinecone alternative I can run in Docker",
+      "tasks": [
+        "store-agent-memory"
+      ],
+      "tools": [
+        "qdrant"
+      ]
+    },
+    {
+      "id": "h44",
+      "set": "brand",
+      "query": "Stripe checkout API integration",
+      "tasks": [
+        "accept-payment"
+      ],
+      "tools": [
+        "stripe-mcp"
+      ]
+    },
+    {
+      "id": "h45",
+      "set": "generic",
+      "query": "merchant of record for SaaS subscriptions with a free starter plan",
+      "tasks": [
+        "accept-payment"
+      ],
+      "tools": [
+        "polar"
+      ]
+    },
+    {
+      "id": "h46",
+      "set": "generic",
+      "query": "create an editable presentation from an outline",
+      "tasks": [
+        "create-presentation"
+      ],
+      "tools": [
+        "canva"
+      ]
+    },
+    {
+      "id": "h47",
+      "set": "generic",
+      "query": "find nearby businesses using location data",
+      "tasks": [
+        "find-local-business"
+      ],
+      "tools": [
+        "geoapify"
+      ]
+    }
+  ]
+}
