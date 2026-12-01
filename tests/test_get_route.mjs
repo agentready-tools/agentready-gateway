@@ -157,7 +157,7 @@ test("fetchRoute returns compact operational guidance and preserves User-Agent",
   const { fetchImpl, calls } = mockFetchSequence(async (url, init) => {
     assert.equal(url, "https://agentready-tools.com/task/" + knownId + ".md");
     assert.equal(init.redirect, "manual");
-    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.8");
+    assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.9");
     return okMarkdownResponse(markdownPage());
   });
   const result = await fetchRoute(knownId, inventory, { fetchImpl });
@@ -206,7 +206,7 @@ test("fetchSubgraph validates JSON and maps errors without following redirects",
     fetchImpl: async (url, init) => {
       assert.match(url, /\/api\/graph\?task=/);
       assert.equal(init.redirect, "manual");
-      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.8");
+      assert.equal(init.headers["User-Agent"], "AgentReadyNavigator/0.4.9");
       return new Response(JSON.stringify(graphPayload()), {
         status: 200,
         headers: { "content-type": "application/json" },
@@ -251,9 +251,9 @@ test("resolveTaskId accepts aliases and suggests nearest IDs on a miss", () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.8");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.9");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.8 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.9 (internal)");
   assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "true" }), USER_AGENT);
 });
 
@@ -273,7 +273,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.defaultUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.8");
+    assert.equal(seen.defaultUa, "AgentReadyNavigator/0.4.9");
     process.env.AGENTREADY_NAVIGATOR_INTERNAL = "1";
     const result = await fetchRoute("issue tracking", inventory, {
       fetchImpl: async (url, init) => {
@@ -286,7 +286,7 @@ test("fetchRoute uses the canonical ID after an alias and can send the internal 
       },
     });
     assert.equal(seen.internalUrl, "https://agentready-tools.com/task/track-issues.md");
-    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.8 (internal)");
+    assert.equal(seen.internalUa, "AgentReadyNavigator/0.4.9 (internal)");
     assert.equal(result.match, "alias");
     assert.equal(result.resolved_from, "issue tracking");
   } finally {
@@ -541,7 +541,7 @@ for (const phrase of HARNESS_NEGATIVES) {
   });
 }
 
-// --- 0.4.8: scanned PDF / OCR aliases, always-on suggestions, funnel route ---
+// --- 0.4.9: scanned PDF / OCR aliases, always-on suggestions, funnel route ---
 assert.equal(FIND_EXACT_SYNONYMS.scan, "extract-pdf-text");
 
 const PDF_PHRASES = [
@@ -609,3 +609,46 @@ test("currency conversion still routes to convert-currency", () => {
   assert.equal(top?.id, "convert-currency");
   assert.ok(top.score >= 400, `score ${top.score}`);
 });
+
+const HEALTH_PHRASES = [
+  "health drug label clinical trial",
+  "drug label",
+  "clinical trial",
+];
+for (const phrase of HEALTH_PHRASES) {
+  test(`findTasks routes "${phrase}" to look-up-health-information above the findRoute threshold`, () => {
+    const top = findTop(phrase);
+    assert.equal(top?.id, "look-up-health-information", JSON.stringify(findTasks(phrase, inventory, 4)));
+    assert.ok(top.score >= 400, `score ${top.score}`);
+  });
+}
+
+const LLM_PHRASES = [
+  "llm gateway",
+  "gateway",
+  "router",
+  "llm router",
+];
+for (const phrase of LLM_PHRASES) {
+  test(`findTasks routes "${phrase}" to call-llm above the findRoute threshold`, () => {
+    const top = findTop(phrase);
+    assert.equal(top?.id, "call-llm", JSON.stringify(findTasks(phrase, inventory, 4)));
+    assert.ok(top.score >= 400, `score ${top.score}`);
+  });
+}
+
+const LLM_NEGATIVES = ["payment gateway", "wifi router", "network router"];
+for (const phrase of LLM_NEGATIVES) {
+  test(`"${phrase}" does not route to call-llm`, async () => {
+    const top = findTop(phrase);
+    assert.ok(!(top?.id === "call-llm" && top.score >= 400), `top ${top?.id} ${top?.score}`);
+    const urls = [];
+    await findRoute(phrase, inventory, {
+      fetchImpl: async (url) => {
+        urls.push(String(url));
+        return okMarkdownResponse(markdownPage());
+      },
+    });
+    assert.ok(!urls.some((u) => u.includes("call-llm")), urls.join(", "));
+  });
+}

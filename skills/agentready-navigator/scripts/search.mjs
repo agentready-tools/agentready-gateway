@@ -2,14 +2,16 @@
 // Sends only short generic capability terms (never the raw prompt) to the
 // public /api/search endpoint and returns a few compact rows instead of the
 // full ~5 KB-per-tool JSON. Node 18+, no dependencies, no redirects.
+import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-export const USER_AGENT = "AgentReadyNavigator/0.4.8";
+export const USER_AGENT = "AgentReadyNavigator/0.4.9";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
 export const MCP_FILTER_NOTE = "Results are limited to tools with an MCP server. A local or no-MCP option may still be the first path. For browser automation, get-route.mjs --find \"browser automation\" leads with a local browser.";
+export const START_HERE_NOTE = "Leading rows are Start here sources from the matching task. Official no-key or local options are listed before other free-tier catalog hits.";
 const MAX_BYTES = 1024 * 1024;
 
 export function looksPrivate(terms) {
@@ -57,6 +59,106 @@ export function compactSearch(data, limit = 3) {
   };
 }
 
+
+// "Free tier not checked" is not evidence of a free path. Self-hosted
+// gateways and a stated free plan or free tier are.
+const START_HERE_FREE = /\((?:No key|No account)\b|\bNo key\b|\bFree (?:tier|plan)\b(?!\s+not checked)|\bfree monthly credit\b|\bself-hosted\b/i;
+
+export function startHereSlug(name, catalogSlug) {
+  if (catalogSlug && SLUG.test(catalogSlug)) return catalogSlug;
+  const core = String(name || "").replace(/\s*\(outside the catalog\)\s*/ig, "").split(":").pop();
+  const slug = String(core || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return SLUG.test(slug) ? slug : null;
+}
+
+export function parseStartHereTools(markdown, { freeOnly = false } = {}) {
+  if (typeof markdown !== "string") return [];
+  const normalized = markdown.replace(/\r\n/g, "\n");
+  const start = normalized.search(/^## Start here\s*$/m);
+  if (start < 0) return [];
+  const rest = normalized.slice(start);
+  const next = rest.slice(1).search(/^## /m);
+  const section = next >= 0 ? rest.slice(0, next + 1) : rest;
+  const parts = section.split(/^\d+\.\s+/m).slice(1);
+  const rows = [];
+  const seen = new Set();
+  for (const part of parts) {
+    const m = part.match(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/);
+    if (!m) continue;
+    const catalog = m[2].match(/^https:\/\/agentready-tools\.com\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
+    const slug = startHereSlug(m[1], catalog ? catalog[1] : null);
+    if (!slug || seen.has(slug)) continue;
+    if (freeOnly && !START_HERE_FREE.test(part)) continue;
+    seen.add(slug);
+    rows.push({
+      slug,
+      name: String(m[1] || "").slice(0, 120),
+      category: "",
+      description: part.replace(/\s+/g, " ").trim().slice(0, 240),
+      mcp: false,
+      details: catalog ? "https://agentready-tools.com/tools/" + slug + ".md" : m[2],
+      start_here: true,
+    });
+  }
+  return rows;
+}
+
+export function mergeStartHere(searchOut, startHere, { limit = 3, taskId } = {}) {
+  if (!startHere.length) return searchOut;
+  const catalog = Array.isArray(searchOut.tools) ? searchOut.tools : [];
+  const bySlug = new Map(catalog.map((row) => [row.slug, row]));
+  const rows = [];
+  const seen = new Set();
+  for (const item of startHere) {
+    const existing = bySlug.get(item.slug);
+    rows.push(existing ? { ...existing, start_here: true } : item);
+    seen.add(item.slug);
+  }
+  const cap = Math.max(Number(limit) || 3, startHere.length);
+  for (const row of catalog) {
+    if (seen.has(row.slug)) continue;
+    if (rows.length >= cap) break;
+    rows.push(row);
+    seen.add(row.slug);
+  }
+  const notes = [searchOut.note, START_HERE_NOTE].filter(Boolean);
+  return {
+    ...searchOut,
+    status: rows.length ? "search_leads" : searchOut.status,
+    returned: rows.length,
+    tools: rows,
+    start_here_task: taskId || searchOut.start_here_task,
+    note: notes.join(" "),
+  };
+}
+
+async function loadInventory() {
+  return JSON.parse(await readFile(new URL("../references/tasks.json", import.meta.url), "utf8"));
+}
+
+export async function boostStartHere(searchOut, terms, opts = {}, fetchImpl = fetch) {
+  const inventory = opts.inventory || await loadInventory();
+  const { findTasks } = await import("./get-route.mjs");
+  const matches = findTasks(terms, inventory, 1);
+  if (!matches.length || matches[0].score < 400) return searchOut;
+  const taskId = matches[0].id;
+  const taskUrl = "https://agentready-tools.com/task/" + taskId + ".md";
+  const response = await fetchImpl(taskUrl, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { Accept: "text/markdown, text/plain", "User-Agent": requestUserAgent() } });
+  if (!response.ok) {
+    if (response.body) await response.body.cancel();
+    return searchOut;
+  }
+  const type = (response.headers.get("content-type") || "").toLowerCase();
+  if (!/^text\/(markdown|plain)(;|$)/.test(type)) {
+    if (response.body) await response.body.cancel();
+    return searchOut;
+  }
+  const text = await response.text();
+  if (text.length > MAX_BYTES) return searchOut;
+  const startHere = parseStartHereTools(text, { freeOnly: !!opts.freeTier });
+  return mergeStartHere(searchOut, startHere, { limit: opts.limit || 3, taskId });
+}
+
 export async function fetchSearch(terms, opts = {}, fetchImpl = fetch) {
   const url = searchUrl(terms, opts);
   const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { Accept: "application/json", "User-Agent": requestUserAgent() } });
@@ -68,7 +170,13 @@ export async function fetchSearch(terms, opts = {}, fetchImpl = fetch) {
   if (text.length > MAX_BYTES) return { status: "unavailable", reason: "response_too_large", source: url };
   const out = compactSearch(JSON.parse(text), opts.limit || 3);
   const extra = opts.mcp ? { note: MCP_FILTER_NOTE } : {};
-  return { ...out, ...extra, source: url, source_bytes: Buffer.byteLength(text), returned_bytes: Buffer.byteLength(JSON.stringify(out.tools)) };
+  let result = { ...out, ...extra, source: url, source_bytes: Buffer.byteLength(text), returned_bytes: Buffer.byteLength(JSON.stringify(out.tools)) };
+  if (opts.freeTier) {
+    try { result = await boostStartHere(result, terms, opts, fetchImpl); }
+    catch { /* keep the catalog rows if the task page cannot be applied */ }
+    result.returned_bytes = Buffer.byteLength(JSON.stringify(result.tools));
+  }
+  return result;
 }
 
 async function main() {
