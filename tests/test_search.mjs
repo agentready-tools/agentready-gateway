@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkTerms, searchUrl, compactSearch, fetchSearch, USER_AGENT, requestUserAgent } from "../skills/agentready-navigator/scripts/search.mjs";
+import { checkTerms, searchUrl, compactSearch, fetchSearch, USER_AGENT, requestUserAgent, MCP_FILTER_NOTE } from "../skills/agentready-navigator/scripts/search.mjs";
 
 // Tests assume a public install unless they set the env var themselves.
 delete process.env.AGENTREADY_NAVIGATOR_INTERNAL;
@@ -34,7 +34,7 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
   const ok = async (url, init) => { seen = init; return new Response(JSON.stringify({ count: 1, tools: [{ slug: "steel", name: "Steel" }] }), { headers: { "content-type": "application/json" } }); };
   const r = await fetchSearch("hosted browser", {}, ok);
   assert.equal(seen.headers["User-Agent"], USER_AGENT);
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.7");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.8");
   assert.equal(seen.redirect, "manual");
   assert.equal(r.status, "search_leads");
   const denied = await fetchSearch("hosted browser", {}, async () => new Response("no", { status: 429 }));
@@ -42,7 +42,20 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.7");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.8");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.7 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.8 (internal)");
+});
+
+test("fetchSearch --mcp adds a local or no-MCP first-path note", async () => {
+  const payload = { count: 1, tools: [{ slug: "steel", name: "Steel", mcp: true }] };
+  const ok = async () => new Response(JSON.stringify(payload), { headers: { "content-type": "application/json" } });
+  const withMcp = await fetchSearch("browser automation mcp", { mcp: true }, ok);
+  assert.equal(withMcp.status, "search_leads");
+  assert.equal(withMcp.note, MCP_FILTER_NOTE);
+  assert.match(withMcp.note, /local or no-MCP/);
+  assert.match(withMcp.note, /browser automation/);
+  assert.match(withMcp.note, /local browser/);
+  const without = await fetchSearch("browser automation mcp", {}, ok);
+  assert.equal(without.note, undefined);
 });

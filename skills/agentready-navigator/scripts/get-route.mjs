@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
-export const USER_AGENT = "AgentReadyNavigator/0.4.7";
+export const USER_AGENT = "AgentReadyNavigator/0.4.8";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -78,15 +78,24 @@ function isSubsequence(small, big) {
   }
   return false;
 }
-export function findTasks(phrase, inventory, limit=4) {
+// Exact-query synonyms boost a task only when the whole normalized query
+// equals the phrase. Short words such as "scan" stay off the includes()
+// alias path, so "scan a website" is not stolen by extract-pdf-text.
+export const FIND_EXACT_SYNONYMS = {
+  scan: "extract-pdf-text",
+};
+export function findTasks(phrase, inventory, limit=4, opts={}) {
+  const minScore = opts.minScore ?? 200;
   const q = normAlias(checkFindPhrase(phrase)).replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
   if (!q || !inventory?.tasks) return [];
   const qHyphen = q.replace(/ /g, "-");
   const qTokens = tokensOf(q);
   const qContent = qTokens.filter(t => t.length >= 2 && !FIND_STOP.has(t));
+  const exactId = FIND_EXACT_SYNONYMS[q];
   const scored = inventory.tasks.map(task => {
     const fields = [task.id, task.label, ...(task.aliases || [])].map(s => normAlias(s));
     let score = 0;
+    if (exactId && task.id === exactId) score = Math.max(score, 1000);
     for (const f of fields) {
       const fHyphen = f.replace(/ /g, "-");
       if (f === q || fHyphen === qHyphen || fHyphen === q || f === qHyphen) score = Math.max(score, 1000);
@@ -108,7 +117,7 @@ export function findTasks(phrase, inventory, limit=4) {
     for (const f of fields) bestD = Math.min(bestD, levenshtein(q, f), levenshtein(qHyphen, f.replace(/ /g, "-")));
     if (bestD <= 3 && q.length >= 4) score += (4 - bestD) * 40;
     return { id: task.id, label: task.label, score };
-  }).filter(x => x.score >= 200).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  }).filter(x => x.score >= minScore).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
   const out = [];
   const seen = new Set();
   for (const x of scored) {
@@ -117,16 +126,40 @@ export function findTasks(phrase, inventory, limit=4) {
   }
   return out;
 }
+export function nearestTaskIds(input, inventory, limit=5, precomputed) {
+  const out=[]; const seen=new Set();
+  const push=(id)=>{ if(!id||seen.has(id)) return; seen.add(id); out.push(id); };
+  const matches=precomputed || findTasks(input, inventory, limit, {minScore:1});
+  for (const m of matches) { push(m.id); if(out.length===limit) return out; }
+  for (const id of suggestTaskIds(input, inventory, limit)) { push(id); if(out.length===limit) return out; }
+  // Long misses should still get a nearest list. Keep short typo
+  // suggestions on the tight suggestTaskIds path (see OAuth tests).
+  const q=normAlias(input);
+  const qTokens=tokensOf(q).filter(t=>t.length>=2 && !FIND_STOP.has(t));
+  if (!inventory?.tasks || (q.length<8 && qTokens.length<3)) return out;
+  const ranked=inventory.tasks.map(task=>{
+    const fields=[task.id, task.label, ...(task.aliases||[])].map(s=>normAlias(s));
+    let best=Infinity;
+    for (const f of fields) best=Math.min(best, levenshtein(q,f), levenshtein(q.replace(/ /g,"-"), f.replace(/ /g,"-")));
+    const fieldToks=new Set(fields.flatMap(f=>tokensOf(f)));
+    const hits=qTokens.filter(t=>fieldToks.has(t) || [...fieldToks].some(ft=>(ft.includes(t)||t.includes(ft)) && Math.min(ft.length,t.length)>=4));
+    const overlap=qTokens.length?hits.length/qTokens.length:0;
+    return {id:task.id, best, overlap};
+  }).sort((a,b)=> (b.overlap-a.overlap) || (a.best-b.best) || a.id.localeCompare(b.id));
+  for (const x of ranked) { push(x.id); if(out.length===limit) break; }
+  return out;
+}
 export async function findRoute(phrase, inventory, opts={}) {
   const terms = checkFindPhrase(phrase);
   const matches = findTasks(terms, inventory, 4);
   if (!matches.length || matches[0].score < 400) {
+    const suggestions = nearestTaskIds(terms, inventory, 5, matches);
     return {
       status: "unavailable",
       reason: "no_task_match",
       hint: "try a shorter generic intent, or search.mjs; do not guess a task ID",
       query: terms,
-      suggestions: matches.length ? matches.map(m => m.id) : suggestTaskIds(terms, inventory),
+      suggestions,
     };
   }
   const [top, ...rest] = matches;
