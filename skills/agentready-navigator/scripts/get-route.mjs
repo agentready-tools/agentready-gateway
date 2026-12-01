@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { looksPrivate } from "./search.mjs";
 function utf8Bytes(s) {let n=0;for(const c of s){const cp=c.codePointAt(0);n+=cp<=127?1:cp<=2047?2:cp<=65535?3:4}return n}
-export const USER_AGENT = "AgentReadyNavigator/0.4.11";
+export const USER_AGENT = "AgentReadyNavigator/0.4.12";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -67,8 +67,15 @@ export function checkFindPhrase(phrase) {
   if (looksPrivate(t)) throw new Error("terms look like private data; use generic capability words");
   return t;
 }
+// Light stemming so "assets", "prices" and "quotes" meet their singular
+// forms. Applied to both the query and the task fields.
+export function stem(t) {
+  if (t.length > 4 && t.endsWith("ies")) return t.slice(0, -3) + "y";
+  if (t.length > 3 && t.endsWith("s") && !/(?:ss|us|is)$/.test(t)) return t.slice(0, -1);
+  return t;
+}
 function tokensOf(s) {
-  return String(s).split(/[^a-z0-9]+/).filter(Boolean).map(t => t==="into" ? "to" : t);
+  return String(s).split(/[^a-z0-9]+/).filter(Boolean).map(t => stem(t==="into" ? "to" : t));
 }
 function isSubsequence(small, big) {
   let i = 0;
@@ -152,14 +159,40 @@ export function nearestTaskIds(input, inventory, limit=5, precomputed) {
   return out;
 }
 // Intents the catalog has no task for. A clear "no task, closest are X"
-// beats unrelated "look up ..." suggestions.
-export const NO_TASK_INTENTS = [
-  {
-    pattern: /\b(?:stock|share|equity|ticker)s?\s+(?:price|prices|quote|quotes)\b/,
-    closest: ["check-brokerage-account", "find-crypto-data"],
-    note: "No task covers stock or share quotes. check-brokerage-account is the closest (broker accounts and market data from Alpaca or OpenBB); for market-data APIs run search.mjs \"stock market data\". Say so rather than guessing a price.",
-  },
-];
+// beats unrelated "look up ..." suggestions. 0.4.12 added get-stock-quote, so
+// the 0.4.11 stock-quote entry is gone; add a pattern here only when a
+// frequent intent really has no task.
+export const NO_TASK_INTENTS = [];
+
+// Near-match fallback, used only when no alias or label hit reached the
+// normal threshold. Scores whole-word overlap (after stemming and a few
+// synonyms) and accepts a unique, strong winner. The result carries a hint.
+export const NEAR_SYNONYMS = {
+  usage: ["traffic"],
+  visitor: ["traffic"],
+  visit: ["traffic"],
+  quote: ["price"],
+  ticker: ["stock"],
+};
+export function nearTask(phrase, inventory) {
+  const q = normAlias(checkFindPhrase(phrase)).replace(/[^a-z0-9\s-]/g, " ");
+  const qc = tokensOf(q).filter(t => t.length >= 3 && !FIND_STOP.has(t));
+  if (qc.length < 2 || !inventory?.tasks) return null;
+  // Overlap is measured inside one field (id, label or one alias), so a task
+  // with many long aliases cannot collect hits across unrelated phrases.
+  const ranked = inventory.tasks.map(task => {
+    let hits = 0;
+    for (const f of [task.id, task.label, ...(task.aliases || [])]) {
+      const ft = new Set(tokensOf(normAlias(f)));
+      hits = Math.max(hits, qc.filter(t => ft.has(t) || (NEAR_SYNONYMS[t] || []).some(x => ft.has(x))).length);
+    }
+    return { id: task.id, label: task.label, hits, overlap: hits / qc.length };
+  }).sort((a, b) => b.hits - a.hits || b.overlap - a.overlap || a.id.localeCompare(b.id));
+  const [top, second] = ranked;
+  if (!top || top.hits < 2 || top.overlap < 0.6) return null;
+  if (second && second.hits === top.hits) return null;
+  return top;
+}
 export async function findRoute(phrase, inventory, opts={}) {
   const terms = checkFindPhrase(phrase);
   const q = normAlias(terms);
@@ -175,6 +208,19 @@ export async function findRoute(phrase, inventory, opts={}) {
   }
   const matches = findTasks(terms, inventory, 4);
   if (!matches.length || matches[0].score < 400) {
+    const near = nearTask(terms, inventory);
+    if (near) {
+      const result = await fetchRoute(near.id, inventory, opts);
+      return {
+        ...result,
+        match: "near",
+        query: terms,
+        id: near.id,
+        label: near.label,
+        hint: "Nearest task by word overlap, not an alias hit. Confirm it fits the request before using it.",
+        candidates: matches.filter(m => m.id !== near.id).slice(0, 3).map(({ id, label }) => ({ id, label })),
+      };
+    }
     const suggestions = nearestTaskIds(terms, inventory, 5, matches);
     return {
       status: "unavailable",
@@ -251,11 +297,36 @@ export function compactRoute(markdown, includeLeads=false) {
 }
 
 const MAX_BYTES = 1024 * 1024;
+// Tasks marked bundled_only in tasks.json ship a local Start here page under
+// references/local-tasks/ for use until the live /task/<id>.md page exists.
+export async function loadBundledTask(id, inventory) {
+  const task=inventory?.tasks?.find(t=>t.id===id);
+  if(!task||task.bundled_only!==true||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return null;
+  try{return await readFile(new URL("../references/local-tasks/"+id+".md",import.meta.url),"utf8")}catch{return null}
+}
+async function bundledRoute(id, inventory, includeLeads, url, httpStatus){
+  const md=await loadBundledTask(id,inventory);
+  if(md===null) return null;
+  const result=compactRoute(md,includeLeads);
+  return {...result,source:"bundled:references/local-tasks/"+id+".md",live_page:url,live_http_status:httpStatus,note:"Bundled Start here, used because the live task page is not published yet. Claims are dated on the page; verify on the vendor page before use.",returned_bytes:utf8Bytes(result.markdown),evidence_status:"bundled_dated_not_execution_verified"};
+}
 export async function fetchRoute(id, inventory, {includeLeads=false, fetchImpl=fetch}={}) {
   const url=routeUrl(id,inventory);
-  const response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":requestUserAgent()}});
+  const canonicalId=resolveTaskId(id,inventory).id;
+  let response;
+  try{
+    response=await fetchImpl(url,{redirect:"manual",signal:AbortSignal.timeout(12000),headers:{Accept:"text/markdown, text/plain","User-Agent":requestUserAgent()}});
+  }catch(error){
+    const local=await bundledRoute(canonicalId,inventory,includeLeads,url,null);
+    if(local) return local;
+    throw error;
+  }
   if(!response.ok){
     if(response.body) await response.body.cancel();
+    if(response.status===404||response.status>=500){
+      const local=await bundledRoute(canonicalId,inventory,includeLeads,url,response.status);
+      if(local) return local;
+    }
     const denied=response.status===401||response.status===403;
     return {status:denied?"access_denied":response.status===429?"rate_limited":"unavailable",http_status:response.status,...(denied?{ar_id:"AR-FIND-01"}:{}),source:url};
   }

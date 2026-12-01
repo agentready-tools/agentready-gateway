@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-export const USER_AGENT = "AgentReadyNavigator/0.4.11";
+export const USER_AGENT = "AgentReadyNavigator/0.4.12";
 export function requestUserAgent(env=process.env) {
   return env && env.AGENTREADY_NAVIGATOR_INTERNAL==="1" ? USER_AGENT+" (internal)" : USER_AGENT;
 }
@@ -62,7 +62,7 @@ export function compactSearch(data, limit = 3) {
 
 // "Free tier not checked" is not evidence of a free path. Self-hosted
 // gateways and a stated free plan or free tier are.
-const START_HERE_FREE = /\((?:No key|No account)\b|\bNo key\b|\bFree (?:tier|plan)\b(?!\s+not checked)|\bfree monthly credit\b|\bself-hosted\b/i;
+const START_HERE_FREE = /\((?:No key|No account)\b|\bNo key\b|\bFree (?:tier|plan|key)\b(?!\s+not checked)|\bfree monthly credit\b|\bself-hosted\b/i;
 
 export function startHereSlug(name, catalogSlug) {
   if (catalogSlug && SLUG.test(catalogSlug)) return catalogSlug;
@@ -167,18 +167,17 @@ export async function boostStartHere(searchOut, terms, opts = {}, fetchImpl = fe
   if (!matches.length || matches[0].score < 400) return searchOut;
   const taskId = matches[0].id;
   const taskUrl = "https://agentready-tools.com/task/" + taskId + ".md";
-  const response = await fetchImpl(taskUrl, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { Accept: "text/markdown, text/plain", "User-Agent": requestUserAgent() } });
-  if (!response.ok) {
-    if (response.body) await response.body.cancel();
-    return searchOut;
-  }
-  const type = (response.headers.get("content-type") || "").toLowerCase();
-  if (!/^text\/(markdown|plain)(;|$)/.test(type)) {
-    if (response.body) await response.body.cancel();
-    return searchOut;
-  }
-  const text = await response.text();
-  if (text.length > MAX_BYTES) return searchOut;
+  const { loadBundledTask } = await import("./get-route.mjs");
+  let text = null;
+  try {
+    const response = await fetchImpl(taskUrl, { redirect: "manual", signal: AbortSignal.timeout(12000), headers: { Accept: "text/markdown, text/plain", "User-Agent": requestUserAgent() } });
+    if (response.ok && /^text\/(markdown|plain)(;|$)/.test((response.headers.get("content-type") || "").toLowerCase())) {
+      text = await response.text();
+    } else if (response.body) await response.body.cancel();
+  } catch { /* fall through to the bundled page */ }
+  // Bundled-only tasks have no live page yet; use the local Start here.
+  if (text === null || text.length > MAX_BYTES) text = await loadBundledTask(taskId, inventory);
+  if (text === null) return searchOut;
   const startHere = parseStartHereTools(text, { freeOnly: !!opts.freeTier });
   if (!startHere.length) {
     // Free-tier search with nothing to fall back on: say why instead of a bare empty list.

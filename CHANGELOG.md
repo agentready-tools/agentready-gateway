@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.12 (2026-12-01)
+
+- New task `get-stock-quote` ("Get a stock quote or market data"). `--find "look up a stock price"`, "stock quote", "share price", "ticker price" and "stock market data" now land on it. The 0.4.11 no-task entry for stock quotes is removed. "stock trading api" still goes to `check-brokerage-account`.
+- The task has no live AgentReady page yet, so it ships a bundled Start here at `references/local-tasks/get-stock-quote.md` (tasks.json marks it `bundled_only`). `get-route.mjs` and `search.mjs --free-tier` use the live `/task/get-stock-quote.md` when it exists and fall back to the bundled page on 404, 5xx or a network error. Claims on it (Alpha Vantage free key, 25 requests per day; Marketstack free plan, 100 requests per month) are quoted from the vendor pages read on 2026-12-01 and no call was run. The Python CLI returns `bundled_path` instead of a live URL for this task.
+- Matching: light stemming (assets/asset, prices/price), more aliases ("analyze website usage", "website usage", "crypto prices and onchain data", "crypto market data"), and a near-match fallback. When no alias hits, a unique task whose single field shares at least two whole words (with a few synonyms such as usage/traffic) is returned with `match: "near"` and a hint to confirm it. Regression tests cover the four Cursor phrases and keep the 0.4.11 negatives ("payment gateway", "stock trading api" and others).
+- Hub PR #813 (Start here for create-image, check-brokerage-account, find-design-assets) needs no skill change: the skill computes `operational_guidance` or `discovery_leads_only` from the page it fetches, and nothing hardcodes those tasks.
+- User-Agent is now `AgentReadyNavigator/0.4.12`.
+
 ## 0.4.11 (2026-12-01)
 
 - `--find` aliases from Cursor's runs: "crypto prices" and "onchain data" (`find-crypto-data`), "venture investment" (`research-startups`), "product usage" and "product analytics" (`analyze-website-traffic`), "design asset" (`find-design-assets`). Regression tests check that "payment gateway", "stock trading api" and similar queries are not taken over.

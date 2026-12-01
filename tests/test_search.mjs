@@ -39,7 +39,7 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
   const ok = async (url, init) => { seen = init; return new Response(JSON.stringify({ count: 1, tools: [{ slug: "steel", name: "Steel" }] }), { headers: { "content-type": "application/json" } }); };
   const r = await fetchSearch("hosted browser", {}, ok);
   assert.equal(seen.headers["User-Agent"], USER_AGENT);
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.11");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.12");
   assert.equal(seen.redirect, "manual");
   assert.equal(r.status, "search_leads");
   const denied = await fetchSearch("hosted browser", {}, async () => new Response("no", { status: 429 }));
@@ -47,9 +47,9 @@ test("fetchSearch sends the shared User-Agent and maps denials", async () => {
 });
 
 test("requestUserAgent stays public unless the internal env var is 1", () => {
-  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.11");
+  assert.equal(USER_AGENT, "AgentReadyNavigator/0.4.12");
   assert.equal(requestUserAgent({}), USER_AGENT);
-  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.11 (internal)");
+  assert.equal(requestUserAgent({ AGENTREADY_NAVIGATOR_INTERNAL: "1" }), "AgentReadyNavigator/0.4.12 (internal)");
 });
 
 test("fetchSearch --mcp adds a local or no-MCP first-path note", async () => {
@@ -356,4 +356,14 @@ test("fetchSearch --free-tier falls back to read-bank-data Start here when the c
   assert.match(result.note, /Start here/);
   assert.ok(urls.some((u) => u.includes("free_tier=true")));
   assert.ok(urls.some((u) => u.endsWith("/task/read-bank-data.md")));
+});
+
+test("0.4.12: fetchSearch --free-tier uses the bundled get-stock-quote Start here when the live page is 404", async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).includes("/api/search")) return new Response(JSON.stringify({ count: 0, tools: [] }), { headers: { "content-type": "application/json" } });
+    return new Response("nope", { status: 404 });
+  };
+  const result = await fetchSearch("look up a stock price", { freeTier: true, limit: 3, inventory }, fetchImpl);
+  assert.equal(result.start_here_task, "get-stock-quote");
+  assert.deepEqual(result.tools.map((r) => r.slug), ["alpha-vantage", "marketstack"]);
 });

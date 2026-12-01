@@ -26,3 +26,9 @@ def keyless_actions():
 def snapshot_tasks():
     data = json.loads((REFERENCE / "tasks.json").read_text(encoding="utf-8"))
     return {t["id"]: t["label"] for t in data["tasks"]}, data["snapshot_date"]
+
+
+def bundled_task_ids():
+    """Tasks that ship a local Start here page and have no live AgentReady page yet."""
+    data = json.loads((REFERENCE / "tasks.json").read_text(encoding="utf-8"))
+    return {t["id"] for t in data["tasks"] if t.get("bundled_only") is True}

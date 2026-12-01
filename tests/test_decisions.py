@@ -24,11 +24,15 @@ class DecisionsTest(unittest.TestCase):
         self.assertEqual(recommend("missing")["status"], "fallback")
     def test_snapshot(self):
         tasks, date = snapshot_tasks()
-        self.assertEqual(len(tasks), 77)
+        self.assertEqual(len(tasks), 78)
         self.assertEqual(date, "2026-12-01")
         for slug in tasks:
             r = gateway.route(tasks, slug)
             self.assertEqual(r["task_id"], slug)
+            if slug == "get-stock-quote":
+                self.assertNotIn("html_url", r)
+                self.assertTrue(r["bundled_path"].endswith("local-tasks/get-stock-quote.md"))
+                continue
             self.assertEqual(r["html_url"], "https://agentready-tools.com/task/" + slug)
     def test_offline_commands(self):
         with patch.object(gateway, "load_index", side_effect=AssertionError("network")):
