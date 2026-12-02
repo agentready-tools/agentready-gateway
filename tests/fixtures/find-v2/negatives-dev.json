@@ -1,0 +1,26 @@
+{
+  "written_before_run": "2026-12-01",
+  "note": "Out-of-catalog queries: no task in tasks.json covers them. Used to tune the confidence floor (dev set, with expected.json). Not a population estimate. nd17 and nd18 were first \"host a static site\" and \"run a scheduled job every night\"; both became in-catalog when deploy-website and automate-a-workflow got aliases in 0.5.0, so they were swapped for new out-of-catalog queries.",
+  "queries": [
+    {"id": "nd01", "query": "book a massage appointment"},
+    {"id": "nd02", "query": "control a smart thermostat"},
+    {"id": "nd03", "query": "order pizza delivery"},
+    {"id": "nd04", "query": "monitor a 3D printer"},
+    {"id": "nd05", "query": "play music on a speaker"},
+    {"id": "nd06", "query": "generate a QR code"},
+    {"id": "nd07", "query": "compress a video file locally"},
+    {"id": "nd08", "query": "sequence a genome"},
+    {"id": "nd09", "query": "rent a scooter"},
+    {"id": "nd10", "query": "pay my electricity bill"},
+    {"id": "nd11", "query": "recommend a movie to watch"},
+    {"id": "nd12", "query": "control a robot arm"},
+    {"id": "nd13", "query": "buy concert tickets"},
+    {"id": "nd14", "query": "file my taxes"},
+    {"id": "nd15", "query": "predict sports betting odds"},
+    {"id": "nd16", "query": "zzzqqq xyzzy"},
+    {"id": "nd17", "query": "book a table at a karaoke bar"},
+    {"id": "nd18", "query": "translate sign language video live"},
+    {"id": "nd19", "query": "print a shipping label"},
+    {"id": "nd20", "query": "simulate a chemistry reaction"}
+  ]
+}

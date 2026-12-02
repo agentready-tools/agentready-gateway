@@ -1,0 +1,26 @@
+{
+  "written_before_run": "2026-12-01",
+  "note": "Held-out out-of-catalog queries, written before the floor was tuned and never used to tune it. Mixed with in-catalog look-alikes are NOT included: every query here has no matching task in tasks.json at the time of writing.",
+  "queries": [
+    {"id": "nh01", "query": "reserve a hotel meeting room by the hour"},
+    {"id": "nh02", "query": "adjust the lights in my living room"},
+    {"id": "nh03", "query": "find a plumber near me"},
+    {"id": "nh04", "query": "stream live video to viewers"},
+    {"id": "nh05", "query": "compose a song from a text prompt"},
+    {"id": "nh06", "query": "design a circuit board"},
+    {"id": "nh07", "query": "calculate my mortgage payment"},
+    {"id": "nh08", "query": "identify a plant from a photo"},
+    {"id": "nh09", "query": "book a ferry crossing"},
+    {"id": "nh10", "query": "quantum computing simulator"},
+    {"id": "nh11", "query": "order groceries for delivery"},
+    {"id": "nh12", "query": "track my fitness workouts"},
+    {"id": "nh13", "query": "make a podcast feed"},
+    {"id": "nh14", "query": "solve a sudoku"},
+    {"id": "nh15", "query": "diagnose a car engine fault code"},
+    {"id": "nh16", "query": "mint an NFT"},
+    {"id": "nh17", "query": "adopt a rescue dog"},
+    {"id": "nh18", "query": "blorf wibble snarf"},
+    {"id": "nh19", "query": "play chess against an engine"},
+    {"id": "nh20", "query": "predict tomorrow's lottery numbers"}
+  ]
+}

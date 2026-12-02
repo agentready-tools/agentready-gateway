@@ -39,3 +39,7 @@ Not run. When approved, run each task with and without the Skill installed on on
 - hard-constraint violations (any is a fail)
 
 Report mean and spread per configuration and the delta. Run the trigger eval set (`evals/trigger-evals.json`) in the same session to check that the description fires on real needs and stays quiet on near misses. Keep traces in the private lab store, not in this repo.
+
+## Held-out routing set
+
+`evals/route-heldout.json` holds two phrasings per task (one plain, one indirect), written before any ranker was run on them. `node evals/route_heldout.mjs` reports how often `--find` puts the right task first and in its first three. Do not copy these phrasings into `tasks.json` aliases; tuning on them turns the set into training data. Results on 2026-12-02 (78 tasks): plain 26 first, 65 in the first three; indirect 6 first, 35 in the first three. A word-based ranker (BM25 on words or character 3-grams) reached the same first-three ceiling, so the remaining gap is meaning, not spelling. That is why SKILL.md lists every task and asks the agent to pick by meaning. Use this set in Stage 2 as well.

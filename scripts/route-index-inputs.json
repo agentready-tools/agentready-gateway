@@ -1,0 +1,200 @@
+{
+ "_note": "Curated inputs for scripts/build-route-index.mjs. lead_tools: tool-to-task edges from a task page Start here or lead-tool rows that the live task page markdown does not link as /tools/<slug>. free_tier: checked values (yes, no, trial, unknown); missing means not recorded. auth: labels from catalog pricing text that tools.json does not carry.",
+ "lead_tools": [
+  {
+   "task": "find-local-business",
+   "slug": "geoapify",
+   "page": "https://apidocs.geoapify.com/docs/places/",
+   "section": "Places API"
+  },
+  {
+   "task": "summarize-webpage",
+   "slug": "firecrawl-mcp",
+   "page": "https://docs.firecrawl.dev/features/scrape",
+   "section": "Scrape"
+  },
+  {
+   "task": "translate-text",
+   "slug": "deepl",
+   "page": "https://developers.deepl.com/docs/getting-started/auth",
+   "section": "Access and authentication"
+  },
+  {
+   "task": "transcribe-audio",
+   "slug": "deepgram",
+   "page": "https://developers.deepgram.com/docs/pre-recorded-audio",
+   "section": "Pre-recorded audio"
+  },
+  {
+   "task": "find-company-info",
+   "slug": "the-companies-api",
+   "page": "https://www.thecompaniesapi.com/api",
+   "section": "Getting Started"
+  },
+  {
+   "task": "manage-crm-contact",
+   "slug": "hubspot",
+   "page": "https://developers.hubspot.com/docs/api-reference/legacy/crm/objects/contacts/guide",
+   "section": "CRM API | Contacts"
+  },
+  {
+   "task": "search-code",
+   "slug": "github-mcp",
+   "page": "https://github.com/github/github-mcp-server",
+   "section": "Repository Management"
+  },
+  {
+   "task": "create-image",
+   "slug": "fal-ai",
+   "page": "https://fal.ai/docs/documentation/setting-up/authentication",
+   "section": "Authentication"
+  },
+  {
+   "task": "find-map-route",
+   "slug": "geoapify",
+   "page": "https://apidocs.geoapify.com/docs/routing/",
+   "section": "Routing API"
+  },
+  {
+   "task": "look-up-legal-information",
+   "slug": "govinfo",
+   "page": "https://www.govinfo.gov/developers",
+   "section": "API"
+  },
+  {
+   "task": "find-design-assets",
+   "slug": "figma",
+   "page": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+   "section": "Example: Get design context"
+  },
+  {
+   "task": "read-bank-data",
+   "slug": "plaid",
+   "page": "https://plaid.com/docs/api/products/transactions/",
+   "section": "Transactions"
+  },
+  {
+   "task": "read-bank-data",
+   "slug": "teller",
+   "page": "https://teller.io/docs/api/account/balances/",
+   "section": "Account Balances"
+  },
+  {
+   "task": "read-bank-data",
+   "slug": "stripe-financial-connections",
+   "page": "https://docs.stripe.com/financial-connections",
+   "section": "Transactions"
+  },
+  {
+   "task": "check-brokerage-account",
+   "slug": "alpaca",
+   "page": "https://docs.alpaca.markets/docs/paper-trading",
+   "section": "Paper trading"
+  },
+  {
+   "task": "check-brokerage-account",
+   "slug": "ibkr-web-api",
+   "page": "https://www.interactivebrokers.com/docs/web-api/introduction",
+   "section": "Trading"
+  },
+  {
+   "task": "research-startups",
+   "slug": "dealroom-api",
+   "page": "https://developers.dealroom.co/agent-apis/mcp",
+   "section": "Find companies and rounds"
+  },
+  {
+   "task": "build-mobile-app",
+   "slug": "expo-mcp",
+   "page": "https://docs.expo.dev/mcp/",
+   "section": "Manage builds and workflows"
+  },
+  {
+   "task": "get-stock-quote",
+   "slug": "alpha-vantage",
+   "page": "bundled:skills/agentready-navigator/references/local-tasks/get-stock-quote.md",
+   "section": "Start here"
+  },
+  {
+   "task": "get-stock-quote",
+   "slug": "marketstack",
+   "page": "bundled:skills/agentready-navigator/references/local-tasks/get-stock-quote.md",
+   "section": "Start here"
+  }
+ ],
+ "free_tier": {
+  "alpaca": "yes",
+  "alpha-vantage": "yes",
+  "coingecko": "yes",
+  "dealroom-api": "unknown",
+  "deepgram": "yes",
+  "deepl": "yes",
+  "expo-mcp": "unknown",
+  "fal-ai": "unknown",
+  "figma": "unknown",
+  "firecrawl-mcp": "yes",
+  "geoapify": "yes",
+  "github-mcp": "unknown",
+  "govinfo": "unknown",
+  "hubspot": "unknown",
+  "ibkr-web-api": "yes",
+  "marketstack": "yes",
+  "neon": "yes",
+  "plaid": "yes",
+  "shadcn-ui": "unknown",
+  "stripe-financial-connections": "unknown",
+  "teller": "unknown",
+  "the-companies-api": "yes",
+  "turso": "yes"
+ },
+ "auth": {
+  "arxiv-api": [
+   "keyless"
+  ],
+  "bamboohr-api": [
+   "api_key"
+  ],
+  "clinicaltrials-gov": [
+   "keyless",
+   "api_key"
+  ],
+  "coingecko": [
+   "keyless",
+   "api_key"
+  ],
+  "crossref-rest-api": [
+   "api_key"
+  ],
+  "deepl": [
+   "api_key"
+  ],
+  "eodhd": [
+   "api_key"
+  ],
+  "freshdesk-api": [
+   "api_key"
+  ],
+  "letta": [
+   "api_key"
+  ],
+  "marketstack": [
+   "api_key"
+  ],
+  "openfda": [
+   "api_key"
+  ],
+  "pubmed-eutilities": [
+   "api_key"
+  ],
+  "rxnorm-rxnav": [
+   "api_key"
+  ],
+  "semantic-scholar": [
+   "keyless",
+   "api_key"
+  ],
+  "tavily": [
+   "keyless"
+  ]
+ }
+}
