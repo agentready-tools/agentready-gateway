@@ -83,7 +83,8 @@ def discover(query, existing_tool=False):
         action = keyless_actions().get(result["task_id"])
         if action:
             result["keyless_action"] = action
-        result["next_discovery_url"] = result["url"]
+        # A bundled_only task has a local Start here and no live page yet.
+        result["next_discovery_url"] = result.get("url") or result.get("bundled_path")
     else:
         if constraints["local_only"] and excluded_cards:
             result["reason"] = "local-only: hosted decision cards excluded"
