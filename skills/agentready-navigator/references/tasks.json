@@ -114,7 +114,8 @@
       "aliases": [
         "read a page",
         "web page summary"
-      ]
+      ],
+      "hint": "one page; many pages: crawl-website; clicking or forms: browse-website"
     },
     {
       "id": "crawl-website",
@@ -147,7 +148,8 @@
         "extract text from a scanned PDF",
         "scan a PDF",
         "scanned document"
-      ]
+      ],
+      "hint": "any document text; invoice or receipt fields: extract-invoice-fields"
     },
     {
       "id": "extract-invoice-fields",
@@ -225,7 +227,8 @@
           "source": "https://www.semanticscholar.org/product/api",
           "checked": "2026-12-01"
         }
-      ]
+      ],
+      "hint": "locate papers; a cited summary: synthesize-research"
     },
     {
       "id": "synthesize-research",
@@ -394,7 +397,8 @@
         "text to video",
         "image to video",
         "generate a video clip"
-      ]
+      ],
+      "hint": "AI video model; video written as code: create-animated-video"
     },
     {
       "id": "create-animated-video",
@@ -739,7 +743,8 @@
         "fact lookup",
         "math question",
         "unit conversion"
-      ]
+      ],
+      "hint": "one fact or a calculation; open web results: search-web"
     },
     {
       "id": "find-emails",
@@ -780,7 +785,8 @@
         "Claude desktop app",
         "install an artifact",
         "application"
-      ]
+      ],
+      "hint": "web or internal app; phone app stores: build-mobile-app"
     },
     {
       "id": "discover-mobile-apps",

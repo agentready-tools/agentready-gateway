@@ -273,7 +273,7 @@ export async function findRoute(phrase, inventory, opts={}) {
     return {
       status: "unavailable",
       reason: "no_task_match",
-      hint: "try a shorter generic intent, or search.mjs; do not guess a task ID",
+      hint: "no direct match: pick one of the suggestions if it fits the request, otherwise use search.mjs; do not invent an ID",
       query: terms,
       suggestions,
     };
