@@ -2,7 +2,7 @@
 import re
 from urllib.parse import urlencode
 from .constraints import parse, judge
-from .recommend import recommend, snapshot_tasks, keyless_actions
+from .recommend import recommend, snapshot_tasks, snapshot_aliases, keyless_actions
 
 ORIGIN = "https://agentready-tools.com"
 
@@ -76,7 +76,7 @@ def discover(query, existing_tool=False):
         result["note"] = "A card's no_fit is not proof that no provider exists. Search, then validate on the official docs."
         return result
     tasks, date = snapshot_tasks()
-    result = route(tasks, positive or query)
+    result = route(tasks, positive or query, aliases=snapshot_aliases())
     result.update(meta)
     result["snapshot_date"] = date
     if result.get("status") == "route":

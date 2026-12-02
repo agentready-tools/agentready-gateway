@@ -17,7 +17,9 @@
       "label": "Find a local business",
       "aliases": [
         "near me",
-        "business hours"
+        "business hours",
+        "google maps reviews",
+        "business reviews"
       ]
     },
     {
@@ -26,7 +28,8 @@
       "keyless_action": "https://agentready-tools.com/do/weather.json?lat=<lat>&lon=<lon>&tz=<IANA zone>",
       "aliases": [
         "weather forecast",
-        "temperature"
+        "temperature",
+        "weather in"
       ]
     },
     {
@@ -40,7 +43,11 @@
         "currency codes",
         "currency converter no api key",
         "no api key currency",
-        "usd to ils"
+        "usd to ils",
+        "convert currency",
+        "currency exchange",
+        "convert usd",
+        "convert eur"
       ]
     },
     {
@@ -49,7 +56,10 @@
       "keyless_action": "https://agentready-tools.com/do/track.json?number=<tracking number>",
       "aliases": [
         "track package",
-        "shipment status"
+        "shipment status",
+        "where is my package",
+        "track a package",
+        "tracking number"
       ]
     },
     {
@@ -65,7 +75,8 @@
       "label": "Find a job",
       "aliases": [
         "job search",
-        "open roles"
+        "open roles",
+        "job openings"
       ]
     },
     {
@@ -81,7 +92,9 @@
       "label": "Find a flight",
       "aliases": [
         "flight search",
-        "airfare"
+        "airfare",
+        "cheap flights",
+        "find flights"
       ]
     },
     {
@@ -89,7 +102,9 @@
       "label": "Find accommodation",
       "aliases": [
         "hotel search",
-        "places to stay"
+        "places to stay",
+        "find hotels",
+        "hotel booking"
       ]
     },
     {
@@ -154,7 +169,9 @@
       "label": "Extract fields from an invoice",
       "aliases": [
         "invoice OCR",
-        "read receipt"
+        "read receipt",
+        "ocr receipt",
+        "scanned receipt"
       ]
     },
     {
@@ -204,7 +221,9 @@
         "arxiv papers",
         "arxiv preprints",
         "search arxiv",
-        "preprints"
+        "preprints",
+        "biomedical papers",
+        "papers on"
       ],
       "brands": [
         "arxiv",
@@ -310,7 +329,9 @@
       "label": "Find or update a CRM contact",
       "aliases": [
         "CRM lookup",
-        "update contact"
+        "update contact",
+        "add contact",
+        "crm"
       ]
     },
     {
@@ -421,7 +442,9 @@
       "label": "Find a route",
       "aliases": [
         "directions",
-        "route planning"
+        "route planning",
+        "train route",
+        "transit route"
       ]
     },
     {
@@ -441,7 +464,10 @@
         "drug label",
         "drug labels",
         "clinical trial",
-        "clinical trials"
+        "clinical trials",
+        "drug interaction",
+        "icd 11",
+        "icd codes"
       ]
     },
     {
@@ -523,7 +549,9 @@
       "label": "Search public social posts",
       "aliases": [
         "social media search",
-        "public posts"
+        "public posts",
+        "tiktok posts",
+        "tiktok search"
       ]
     },
     {
@@ -566,7 +594,10 @@
         "model routing",
         "llm gateway",
         "llm router",
-        "model gateway"
+        "model gateway",
+        "call claude",
+        "call an llm",
+        "call llm"
       ]
     },
     {
@@ -628,7 +659,9 @@
       "aliases": [
         "lead generation",
         "prospect list",
-        "contact finder"
+        "contact finder",
+        "sales leads",
+        "b2b leads"
       ]
     },
     {

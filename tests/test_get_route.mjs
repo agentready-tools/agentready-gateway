@@ -896,3 +896,28 @@ test("0.4.13: tasks.json brands and notes stay clean", () => {
     }
   }
 });
+
+test("generic aliases route common intents from tasks.json and do not steal neighbours", () => {
+  const cases = {
+    "where is my package": "track-parcel",
+    "tracking number for my parcel": "track-parcel",
+    "weather in Tel Aviv for three days": "check-weather",
+    "convert usd to ils": "convert-currency",
+    "currency exchange for dinner": "convert-currency",
+    "call claude from my agent": "call-llm",
+    "find remote job openings": "find-job",
+    "find hotels in Lisbon": "find-hotel",
+    "tiktok posts about a product launch": "search-social-posts",
+    "biomedical papers on GLP-1": "find-research-paper",
+    "add contact to our crm": "manage-crm-contact",
+    "b2b sales leads with emails": "find-sales-leads",
+    "google maps reviews for restaurants": "find-local-business",
+    "cheap flights from Tel Aviv": "find-flight",
+    "ocr a scanned receipt": "extract-invoice-fields",
+    "plan a train route in Japan": "find-map-route",
+  };
+  for (const [phrase, id] of Object.entries(cases)) {
+    assert.equal(findTasks(phrase, inventory, 1)[0]?.id, id, phrase);
+  }
+  assert.equal(findTasks("summarize research papers", inventory, 1)[0]?.id, "synthesize-research");
+});

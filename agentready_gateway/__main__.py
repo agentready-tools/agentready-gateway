@@ -86,7 +86,7 @@ def normalize(value):
     return " ".join(w for w in re.findall(r"[a-z0-9]+", value.casefold()) if w not in {"a", "an", "the"})
 
 
-def route(tasks, query, existing_tool=False):
+def route(tasks, query, existing_tool=False, aliases=None):
     def fallback(reason):
         return {"status": "fallback", "reason": reason, "url": INDEX}
     if existing_tool:
@@ -112,7 +112,7 @@ def route(tasks, query, existing_tool=False):
         return fallback("structured-document-task-needs-specific-discovery")
     hits = set()
     for slug, label in tasks.items():
-        for term in (slug, label, *ALIASES.get(slug, ())):
+        for term in (slug, label, *ALIASES.get(slug, ()), *((aliases or {}).get(slug, ()))):
             p = normalize(term)
             if p and (p == q or (" " in p and f" {p} " in f" {q} ")):
                 hits.add((slug, p))
