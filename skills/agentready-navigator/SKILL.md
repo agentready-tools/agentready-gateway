@@ -123,6 +123,8 @@ Use only IDs from this list; do not grep `tasks.json` or invent an ID. Rung 0 be
 
 ## 1. Write down the hard requirements
 
+When you are getting something done for the user now rather than writing code, "no key, no signup" is a hard requirement: in Start here, take the first option marked **No key** or **Browser** and skip the ones that need a signup, key or partner account. If a task has none, say so in one line and use your own web search or connected tools.
+
 Before any lookup, list what the result must satisfy: the output, local or hosted, key or account allowed, budget, protocol (MCP, REST, Playwright), and what data may leave the machine. A negated need ("no tables needed", "no cloud") is a constraint, not a capability to search for. Unknown authentication is not keyless, unknown price is not free, and hosted is not local.
 
 ## 2. Climb the ladder and stop at the first rung that answers

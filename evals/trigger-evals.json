@@ -29,7 +29,7 @@
     {"query": "OAuth access token", "should_trigger": false},
     {"query": "API token management", "should_trigger": false},
     {"query": "auth token management", "should_trigger": false},
-    {"query": "ETH crypto token price", "should_trigger": false},
+    {"query": "ETH crypto token price", "should_trigger": true},
     {"query": "write a test harness for unit tests", "should_trigger": false},
     {"query": "horse harness", "should_trigger": false},
     {"query": "buy a dog harness", "should_trigger": false},
