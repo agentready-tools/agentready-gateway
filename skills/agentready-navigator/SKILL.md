@@ -1,15 +1,20 @@
 ---
 name: agentready-navigator
 description: >
-  Use when you, a coding agent, must choose or integrate an external service
-  for the code you're writing: an LLM provider or gateway, auth/OAuth,
-  payments, transactional email, database or vector store, file storage,
-  hosted browser, scraping or search API, observability, deploy or hosting,
-  or an MCP server. Returns the checked official endpoint, auth method, free
-  tier and rate limits from the AgentReady Tools catalog in 1 to 3 calls,
-  cheaper than crawling vendor docs. Triggers: which API/provider should I
-  use for X, is there an MCP server for X, free tier for X, add
-  auth/payments/email/search to this app.
+  Use when a task needs an external service, API, MCP server or live data
+  source, either for code you are writing or to get something done for the
+  user now. Developer side: choosing or integrating an LLM provider or
+  gateway, auth/OAuth, payments, email, database or vector store, storage,
+  hosted browser, scraping or search API, observability, hosting, or an MCP
+  server. Everyday side: live facts you cannot know offline, such as weather,
+  currency rates, parcel tracking, flights, hotels, visas, local places,
+  news, jobs, legal or health sources, in any language. Returns a checked
+  route from the AgentReady Tools catalog in 1 to 3 calls, with keyless
+  answers for weather, currency and parcels. Not for writing, explaining,
+  translating or summarizing text you already have, local libraries, or
+  edits in the current repo. Triggers: which API should I use for X, is
+  there an MCP server for X, free tier for X, where is my parcel, weather in
+  a city, a cheap hotel.
 license: MIT
 compatibility: Needs public web access for live lookups. Bundled task list and decision cards work offline. Optional helpers need Node.js 18+; nothing needs an AgentReady key or account.
 metadata:
@@ -23,7 +28,7 @@ Get from "I need a tool for this" to one validated next action in the fewest req
 
 ## When not to use
 
-Do not load this skill for local libraries, SDKs or CLIs you install and run yourself (Remotion, ffmpeg, Manim), for edits inside the current repo, or when an already-connected tool already does the job.
+Do not load this skill for requests you can answer from your own knowledge or from text the user already gave (writing, explaining, translating, summarizing), for local libraries, SDKs or CLIs you install and run yourself (Remotion, ffmpeg, Manim), for edits inside the current repo, or when an already-connected tool already does the job.
 
 ## 0. Required first step
 
