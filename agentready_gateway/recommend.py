@@ -28,6 +28,12 @@ def snapshot_tasks():
     return {t["id"]: t["label"] for t in data["tasks"]}, data["snapshot_date"]
 
 
+def snapshot_aliases():
+    """Aliases from the same task index the JS helper reads, so both routes match alike."""
+    data = json.loads((REFERENCE / "tasks.json").read_text(encoding="utf-8"))
+    return {t["id"]: tuple(t.get("aliases") or ()) for t in data["tasks"]}
+
+
 def bundled_task_ids():
     """Tasks that ship a local Start here page and have no live AgentReady page yet."""
     data = json.loads((REFERENCE / "tasks.json").read_text(encoding="utf-8"))
