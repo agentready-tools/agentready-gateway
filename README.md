@@ -8,6 +8,8 @@
 
 Created and maintained by [Moshe Uziel](https://mosheuziel.com) as part of the independent [AgentReady Lab](https://agentready-tools.com/lab).
 
+## Install
+
 ```sh
 npx skills add agentready-tools/agentready-navigator --skill agentready-navigator
 ```
@@ -31,7 +33,7 @@ Navigator starts from the task instead of the vendor. It looks the task up in th
 
 It recommends. It does not sign you up, call a provider, install anything or send telemetry.
 
-## Try it
+## Usage
 
 Ask your agent a question where it has to pick a provider, without naming one:
 
