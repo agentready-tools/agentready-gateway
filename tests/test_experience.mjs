@@ -135,3 +135,26 @@ test('observe preserves eligible route order and omits unrelated histories', asy
   assert.deepEqual(response.candidates.map(candidate => candidate.route_id), [second, first]);
   assert.deepEqual((await cli(['recall', task, route])).response.candidates, []);
 });
+
+test('confirmed clear removes history for a task removed by a skill update', async t => {
+  const { scratch, cli, stateDir } = await fixture(t);
+  await cli(['enable']);
+  assert.equal((await cli(['record', '--stdin'], attempt)).response.status, 'recorded');
+  const state = await stateDir();
+  const event = join(state, task, `${attempt.attempt_id}.json`);
+  const otherAttempt = { ...attempt, attempt_id: randomUUID() };
+  await cli(['--profile', 'another', 'enable']);
+  assert.equal((await cli(['--profile', 'another', 'record', '--stdin'], otherAttempt)).response.status, 'recorded');
+  const replacement = join(scratch, 'updated-install');
+  await fs.cp(join(script, '..', '..'), replacement, { recursive: true });
+  const inventoryFile = join(replacement, 'references', 'tasks.json');
+  const inventory = JSON.parse(await fs.readFile(inventoryFile, 'utf8'));
+  inventory.tasks = inventory.tasks.filter(entry => entry.id !== task);
+  await fs.writeFile(inventoryFile, JSON.stringify(inventory));
+  const updated = join(replacement, 'scripts', 'experience.mjs');
+  assert.equal((await cli(['recall', task, route], undefined, undefined, updated)).response.reason, 'unknown_task');
+  assert.ok((await fs.stat(event)).isFile());
+  assert.equal((await cli(['clear', '--confirm'], undefined, undefined, updated)).response.status, 'cleared');
+  await assert.rejects(fs.stat(event), { code: 'ENOENT' });
+  assert.equal((await cli(['--profile', 'another', 'export'])).response.events.length, 1);
+});

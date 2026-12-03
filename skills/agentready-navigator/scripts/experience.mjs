@@ -24,6 +24,7 @@ for (const { task, slug, provenance } of routeIndex.edges) {
   for (const protocol of protocols) routes.get(task)?.add(`catalog:${slug}:${protocol}`);
 }
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const TASK_ID = /^[a-z0-9-]{1,80}$/;
 const PROFILE = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 const outcomes = new Set(['verified_success', 'partial', 'failed']);
 const evidence = new Set(['objective_check', 'user_confirmed', 'agent_reported', 'protocol_observed']);
@@ -139,7 +140,7 @@ async function loadEvent(path, id, task, now) {
   }
 }
 async function taskFiles(state, task, pending = false) {
-  requireTask(task);
+  if (!TASK_ID.test(task)) throw new UserInputError('invalid_task_directory');
   try {
     const dir = await privateDir(join(state, task), false);
     const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -219,8 +220,10 @@ async function run(argv) {
     return { status: 'disabled' };
   }
   if (command === 'clear') {
-    for (const task of routes.keys()) {
-      const files = [...await taskFiles(state, task), ...await taskFiles(state, task, true)];
+    // A newer task inventory can omit a task whose events still belong to this profile.
+    const directories = await fs.readdir(state, { withFileTypes: true });
+    for (const { name } of directories.filter(entry => entry.isDirectory() && TASK_ID.test(entry.name))) {
+      const files = [...await taskFiles(state, name), ...await taskFiles(state, name, true)];
       for (const entry of files) await removeEvent(entry.path);
     }
     return { status: 'cleared' };
