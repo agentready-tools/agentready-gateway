@@ -17,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: node --test tests/test_get_route.mjs tests/test_search.mjs tests/test_find_v2.mjs
+      - run: node --test tests/test_get_route.mjs tests/test_search.mjs tests/test_find_v2.mjs tests/test_experience.mjs
