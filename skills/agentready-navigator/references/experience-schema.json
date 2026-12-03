@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Navigator local experience event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "stage", "timestamp", "attempt_id", "task_id", "route_id", "outcome", "evidence_kind", "reason_code"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "stage": { "const": "verified_result" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "attempt_id": { "type": "string", "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$" },
+    "task_id": { "type": "string", "pattern": "^[a-z0-9-]{1,80}$" },
+    "route_id": { "type": "string", "pattern": "^(keyless:[a-z0-9-]{1,80}|catalog:[a-z0-9-]{1,80}:(api|mcp|cli|browser))$" },
+    "outcome": { "enum": ["verified_success", "partial", "failed"] },
+    "evidence_kind": { "enum": ["objective_check", "user_confirmed", "agent_reported", "protocol_observed"] },
+    "reason_code": { "enum": ["none", "auth_missing", "access_denied", "rate_limited", "timeout", "unavailable", "schema_mismatch", "output_invalid", "unmet_constraint", "cancelled", "unknown"] }
+  },
+  "if": { "properties": { "outcome": { "const": "verified_success" } } },
+  "then": {
+    "properties": {
+      "evidence_kind": { "enum": ["objective_check", "user_confirmed"] },
+      "reason_code": { "const": "none" }
+    }
+  }
+}

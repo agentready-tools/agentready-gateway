@@ -41,6 +41,10 @@ Ask your agent a question where it has to pick a provider, without naming one:
 
 This is a real run from our tests (Claude Code, Navigator 0.4.5, empty folder, no sources named in the prompt). The agent loaded Navigator on its own, ran `get-route.mjs --find "transactional email"` and `search.mjs`, read the Resend card from the AgentReady catalog and answered with Resend.
 
+### Optional local experience
+
+The [local experience helper](skills/agentready-navigator/references/experience.md) lets a workspace owner opt in to recording and recalling observed task-route outcomes across sessions. It uses local files and an observe-only policy.
+
 ## Where it stands
 
 It is early, and we are genuinely excited about what we are seeing. Here is what we have learned so far, including what does not work yet.
